@@ -11,204 +11,481 @@
 :root{color-scheme:light dark;--bg:light-dark(#fff,#0c1024);--ink:light-dark(#10183a,#eef1ff);--mut:light-dark(#5a628a,#a3abd2);--line:light-dark(#dfe3f3,#29305a);--field:light-dark(#f1f3fc,#181e3f);--blue:light-dark(#1d3fe0,#2445d8);--link:light-dark(#1d3fe0,#a3b4ff);--sun:#ffd43b;--bad:light-dark(#c81e3a,#ff8a9a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html{height:100%}
-body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;padding-bottom:88px}
-h1,h2,p{margin:0}h2{font-size:20px;line-height:1.2;font-weight:800;margin:28px 0 10px}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3,p{margin:0}h2{font-size:20px;line-height:1.2;font-weight:800;margin:28px 0 10px}h3{font-size:17px;line-height:1.25;font-weight:800}
 .in{max-width:620px;margin:0 auto;padding-inline:16px}.mut{color:var(--mut);font-size:14px}.bad{color:var(--bad)}
 button,input,select{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;border-radius:12px;padding:8px 14px;background:var(--field);font-weight:600}
 input,select{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);font-size:16px}
 input[type=checkbox]{width:26px;height:26px;min-height:0;flex:none;margin:0;accent-color:var(--blue)}
+input[type=range]{padding:0;border:0;accent-color:var(--blue);background:none}
 :focus-visible{outline:3px solid var(--sun);outline-offset:2px}
 .go{background:var(--sun);color:#10183a;font-weight:800;width:100%;min-height:52px;font-size:17px}.go:disabled{opacity:.5}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.wide{width:100%}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
-<style>
-header{background:var(--blue);color:#fff;padding:calc(20px + env(safe-area-inset-top,0px)) 0 24px}header h1{font-size:16px;font-weight:600}
+
+header{background:var(--blue);color:#fff;padding:calc(20px + env(safe-area-inset-top,0px)) 0 24px}header h1{font-size:16px;font-weight:600;padding-right:52px;overflow-wrap:anywhere}
+header .in{position:relative}#gear{position:absolute;right:8px;top:-12px;width:48px;height:48px;display:grid;place-items:center;color:#fff;border-radius:12px}#gear[aria-current]{background:#ffffff2e}
 #big{font-size:clamp(44px,14vw,64px);line-height:1.05;font-weight:800;letter-spacing:-.03em;margin:4px 0 6px;white-space:nowrap}
 #sub{font-size:15px;color:#e3e8ff}#net{background:var(--sun);color:#10183a;font-size:14px;padding:8px 0}
-</style>
-<div id="net" role="status" hidden><div class="in"></div></div>
-<header><div class="in"><h1 id="cap">Трекер бюджета</h1><div id="big">…</div><p id="sub">Загружаю записи</p></div></header>
-<input type="file" id="file" accept=".json,application/json" hidden aria-label="Файл плана или копии">
-<section id="hello" class="in" hidden style="padding-top:20px"><h2 style="margin-top:0">Загрузите план</h2><p style="margin-bottom:14px">Выберите файл plan.json. Он останется на этом телефоне и никуда не отправится.</p><button class="go" id="pick">Выбрать файл</button><p class="bad" id="herr" style="margin-top:10px"></p></section>
-<main class="in">
-<section id="v-today">
-<style>
+.stairs{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;align-items:end;height:92px;margin-top:18px}
+.stairs i{display:block;position:relative;border-radius:5px;background:#ffffff33;overflow:hidden}.stairs i::after{content:"";position:absolute;inset:auto 0 0;height:var(--f,0%);background:var(--sun)}
+.pop .stairs i::after{animation:rise .5s both;animation-delay:calc(var(--n)*70ms)}@keyframes rise{from{height:0}}
+
 #add{display:grid;gap:10px;margin-top:18px}#amt{font-size:30px;font-weight:800;min-height:64px}
 .cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.cats button{padding:8px 2px;font-size:15px}.cats [aria-pressed=true]{background:var(--blue);color:#fff}
 .env{padding:14px 0;border-bottom:1px solid var(--line)}.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.row b{font-size:22px;font-weight:800;white-space:nowrap}
-.bar{position:relative;height:10px;border-radius:5px;background:var(--field);margin:8px 0 6px}.bar i{display:block;height:100%;border-radius:5px;background:var(--blue)}.bar.over i{background:var(--bad)}.bar u{position:absolute;top:-3px;width:2px;height:16px;background:var(--ink)}
-.tx{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:10px 0;font-weight:400}.tx span:first-child{overflow-wrap:anywhere}.tx b{white-space:nowrap}
-</style>
+.bar{position:relative;height:10px;border-radius:5px;background:var(--field);margin:8px 0 6px}.bar i{display:block;height:100%;border-radius:5px;background:var(--blue)}.bar.over i{background:var(--bad)}.bar.sun i{background:var(--sun)}.bar u{position:absolute;top:-3px;width:2px;height:16px;background:var(--ink)}
+.tx{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:10px 0;font-weight:400}.tx span:first-child{overflow-wrap:anywhere}.tx b{white-space:nowrap}.tx .mut{overflow-wrap:anywhere}
+.adv{background:var(--field);border-radius:16px;padding:16px;margin-top:16px;display:grid;gap:10px}.adv p{font-size:15px}.adv .bs{display:grid;gap:8px}.adv button{background:var(--bg)}.adv .go{background:var(--sun);min-height:48px;font-size:16px}.adv .hide{background:none;color:var(--mut);min-height:44px;font-weight:500}
+
+.nav{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;margin-top:16px}.nav b{display:block;font-size:19px}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 6px}.hd h2{margin:0}.hd button{flex:none}
+.task{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.task label,.task .lb{flex:1;cursor:pointer;overflow-wrap:anywhere}.task small{display:block;color:var(--mut);font-size:14px}.task button{white-space:nowrap}.task.key{background:var(--sun);color:#10183a;border:0;border-radius:14px;padding:12px;font-weight:800;margin-bottom:6px}.task.key small{color:#3b4066;font-weight:500}.task.key button{background:#fff;color:#10183a}.task.done label{text-decoration:line-through;text-decoration-thickness:1px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.kv b,.tx b,.row b{white-space:nowrap;flex:none}.kv span{overflow-wrap:anywhere}
+.st{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:12px 0;font-weight:400}.st span{overflow-wrap:anywhere}.st small{display:block;color:var(--mut);font-size:14px}.st>span:last-child{color:var(--link);font-weight:600;flex:none}
+#chart{width:100%;height:190px;display:block;margin-top:14px}#chart text{font:13px -apple-system,sans-serif;fill:var(--mut)}
+.sw{display:flex;gap:12px;align-items:center;padding:14px 0}
+.bdg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 6px;text-align:center;font-size:13px;line-height:1.25}.bdg div{color:var(--mut)}.bdg b{display:grid;place-items:center;width:52px;height:52px;margin:0 auto 6px;border-radius:14px;border:1.5px dashed var(--line);font-size:18px;color:var(--mut)}.bdg .on{color:var(--ink)}.bdg .on b{background:var(--sun);border:0;color:#10183a}
+
+#tabs{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px max(6px,env(safe-area-inset-bottom,0px));z-index:5}#tabs div{max-width:620px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#tabs a{display:grid;place-items:center;min-height:48px;border-radius:12px;color:var(--mut);text-decoration:none;font-weight:600;font-size:15px}#tabs a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-inline:4px}#tabs a[aria-current]{background:var(--blue);color:#fff}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(76px + env(safe-area-inset-bottom,0px));max-width:588px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:6}#toast button{flex:none;background:none;color:inherit;text-decoration:underline}
+dialog{border:0;border-radius:20px;padding:20px 16px;width:min(420px,calc(100vw - 24px));background:var(--bg);color:var(--ink);max-height:88vh;overflow:auto;overscroll-behavior:contain}dialog::backdrop{background:#060a1ecc}dialog h2{margin:0 0 12px;overflow-wrap:anywhere}dialog form{display:grid;gap:10px}dialog label{display:grid;gap:4px;font-size:14px;color:var(--mut)}dialog label input,dialog label select{color:var(--ink)}dialog .ck{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px}
+.live{background:var(--field);border-radius:12px;padding:10px 12px;font-size:15px}.live:empty{display:none}
+#win{background:var(--blue);color:#fff}#win p{margin:8px 0 18px;font-size:17px}#win h2{font-size:30px}
+</style></head><body>
+<div id="net" role="status" hidden><div class="in"></div></div>
+<header><div class="in"><h1 id="cap">Трекер бюджета</h1><a id="gear" href="#set" aria-label="Настройки" hidden><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 8h10M20 8h3M3 18h3M13 18h10"/><circle cx="16.5" cy="8" r="3.2"/><circle cx="9.5" cy="18" r="3.2"/></svg></a><div id="big">…</div><p id="sub">Загружаю записи</p><div id="stairs" hidden></div></div></header>
+<input type="file" id="file" accept=".json,application/json" hidden aria-label="Файл плана или копии">
+<section id="hello" class="in" hidden style="padding-top:20px"><h2 style="margin-top:0">Загрузите план</h2><p style="margin-bottom:14px">Выберите файл plan.json или резервную копию. Он останется на этом телефоне и никуда не отправится.</p><button class="go" id="pick">Выбрать файл</button><p class="bad" id="herr" style="margin-top:10px"></p></section>
+<main class="in">
+<section id="v-today">
 <form id="add" autocomplete="off">
 <label for="amt" class="mut">Сколько потратили, ₽</label>
 <input id="amt" inputmode="decimal" placeholder="0">
 <div class="cats" id="cats" role="group" aria-label="Категория"></div>
 <input id="note" placeholder="Заметка, если нужна" aria-label="Заметка" maxlength="80">
 <button class="go" id="save" disabled>Записать трату</button>
-<button type="button" id="ride">Такси на работу, 1 500 ₽</button>
+<div class="two"><button type="button" id="ride">Такси, 1 500 ₽</button><button type="button" id="inc">Пришёл доход</button></div>
 </form>
+<div class="advs" data-w="today"></div>
 <div id="envs"></div><h2>Последние траты</h2><div id="last"></div>
 </section>
 <section id="v-payout" hidden>
-<style>
-.nav{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;margin-top:16px}.nav b{display:block;font-size:19px}
-.task{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.task label{flex:1;cursor:pointer}.task small{display:block;color:var(--mut);font-size:14px}.task button{white-space:nowrap}.task.key{background:var(--sun);color:#10183a;border:0;border-radius:14px;padding:12px;font-weight:800;margin-bottom:6px}.task.key small{color:#3b4066;font-weight:500}.task.key button{background:#fff;color:#10183a}.task.done label{text-decoration:line-through;text-decoration-thickness:1px}.task.done small{text-decoration:none}
-.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.kv b{white-space:nowrap}
-</style>
 <div class="nav"><button id="prev" aria-label="Предыдущая выплата">‹</button><div id="pname"></div><button id="next" aria-label="Следующая выплата">›</button></div>
-<h2>Сделать с этой выплаты</h2><div id="tasks"></div>
+<div class="advs" data-w="payout"></div>
+<div class="hd"><h2>Сделать с этой выплаты</h2><button id="edt">Изменить</button></div><div id="tasks"></div>
+<button id="tadd" class="wide" style="margin-top:12px">Добавить задачу</button>
 <div id="limits"></div>
 </section>
 <section id="v-move" hidden>
-<style>
-#chart{width:100%;height:190px;display:block;margin-top:14px}#chart text{font:13px -apple-system,sans-serif;fill:var(--mut)}
-.prog{height:16px;border-radius:8px;background:var(--field);margin:20px 0 6px;overflow:hidden}.prog i{display:block;height:100%;background:var(--sun)}
-.sw{display:flex;gap:12px;align-items:center;padding:14px 0}
-</style>
-<div class="prog"><i id="pbar"></i></div><div class="row mut"><span id="pc"></span><span>цель 1 000 000 ₽</span></div>
-<div id="rest"></div>
-<svg id="chart" role="img" aria-label="Накопления: план и факт"></svg>
-<div id="facts"></div>
-<button class="go" id="extra" style="margin-top:16px">Добавить на переезд сверх плана</button>
+<div class="advs" data-w="move"></div>
+<button class="go" id="extra" style="margin-top:16px"></button>
+<div id="facts" style="margin-top:12px"></div>
+<h2>Где лежит</h2><div id="hold"></div>
+<h2>Когда получится</h2>
+<svg id="chart" role="img" aria-label="Накопления: факт и прогноз"></svg>
+<div id="scen"></div>
+<label for="wi" class="mut" style="display:block;margin-top:14px">Что будет, если откладывать больше</label><input type="range" id="wi" min="0" max="50000" step="1000" value="10000"><p id="wt"></p>
+<div class="hd"><h2>На что уже хватает</h2><button id="madd">Добавить</button></div><div id="marks"></div>
+<h2>Вызов</h2><div id="quest"></div>
+<h2>Отметки</h2><div id="streak" class="mut" style="margin-bottom:14px"></div><div id="badges" class="bdg"></div>
+<h2>Взносы</h2><div id="deps"></div>
 <h2>Английский</h2><div id="eng"></div>
-<label class="sw"><input type="checkbox" id="sis"><span>Февральский пакет оплачивает сестра<br><span class="mut">Освободившиеся деньги уйдут на переезд</span></span></label>
-<button id="buy">Записать оплату следующего пакета</button>
+<label class="sw"><input type="checkbox" id="sis"><span>Февральский пакет оплачивает сестра<br><span class="mut" id="sist"></span></span></label>
+<button id="buy" class="wide">Записать оплату следующего пакета</button>
 </section>
 <section id="v-log" hidden>
 <div class="row" style="align-items:center;margin-top:16px"><select id="flt" aria-label="Показать категорию"></select><button id="copy" style="flex:none">Скопировать</button></div>
 <div id="log"></div>
-<h2>Резервная копия</h2><p class="mut" style="margin-bottom:10px">Записи есть только на этом телефоне. Сохраняйте копию в «Файлы» после каждой выплаты.</p>
+<h2>Резервная копия</h2><p class="mut" style="margin-bottom:10px">Записи есть только на этом телефоне. Сохраняйте копию в «Файлы» после каждой выплаты. <span id="bakd"></span></p>
 <div style="display:grid;gap:8px"><button id="bak">Сохранить копию</button><button id="res">Восстановить из копии или загрузить план</button></div>
 </section>
+<section id="v-set" hidden><div id="sets"></div></section>
 </main>
-<style>
-#tabs{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px max(6px,env(safe-area-inset-bottom,0px));z-index:5}#tabs div{max-width:620px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
-#tabs a{display:grid;place-items:center;min-height:48px;border-radius:12px;color:var(--mut);text-decoration:none;font-weight:600;font-size:15px}#tabs a[aria-current]{background:var(--blue);color:#fff}
-#toast{position:fixed;left:16px;right:16px;bottom:84px;max-width:588px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:6}#toast button{background:none;color:inherit;text-decoration:underline}
-dialog{border:0;border-radius:20px;padding:20px 16px;width:min(420px,calc(100vw - 24px));background:var(--bg);color:var(--ink);max-height:88vh;overflow:auto}dialog::backdrop{background:#060a1ecc}dialog h2{margin:0 0 12px}dialog form{display:grid;gap:10px}dialog label{display:grid;gap:4px;font-size:14px;color:var(--mut)}dialog label input,dialog label select{color:var(--ink)}dialog .ck{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px}
-</style>
-<nav id="tabs" aria-label="Разделы"><div><a href="#today">Сегодня</a><a href="#payout">Выплата</a><a href="#move">Переезд</a><a href="#log">История</a></div></nav>
+<nav id="tabs" aria-label="Разделы"><div><a href="#today"><span>Сегодня</span></a><a href="#payout"><span>Выплата</span></a><a href="#move"><span id="tgoal">Переезд</span></a><a href="#log"><span>История</span></a></div></nav>
 <div id="toast" role="status" hidden><span></span><button hidden>Отменить</button></div>
-<dialog id="dlg" aria-labelledby="dh"><form><h2 id="dh"></h2><div id="df" style="display:grid;gap:10px"></div><p class="bad" id="derr"></p><button class="go" id="dok">Сохранить</button><button type="button" id="dalt" hidden></button><button type="button" id="dno">Закрыть</button></form></dialog>
+<dialog id="dlg" aria-labelledby="dh"><form><h2 id="dh"></h2><div id="df" style="display:grid;gap:10px"></div><div class="live" id="dlive"></div><p class="bad" id="derr" role="alert"></p><button class="go" id="dok">Сохранить</button><button type="button" id="dalt" hidden></button><button type="button" id="dno">Закрыть</button></form></dialog>
+<dialog id="win" aria-labelledby="wh"><h2 id="wh"></h2><div id="wst"></div><p id="wp"></p><button class="go" id="wok">Дальше</button></dialog>
 <script>
 {
+const VER='2.0';
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const rub=n=>(n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString('ru-RU').replace(/\s/g,'\u00a0')+'\u00a0₽';
-const num=s=>{const v=parseFloat(String(s).replace(/[\s\u00a0₽]/g,'').replace(',','.'));return isFinite(v)?Math.round(v*100)/100:NaN};
+const nf=n=>Math.abs(n).toLocaleString('ru-RU',{maximumFractionDigits:2}).replace(/\s/g,'\u00a0');
+const rub=n=>(Math.round(n)<0?'−':'')+nf(Math.round(n))+'\u00a0₽',SG={RUB:'₽',EUR:'€',USD:'$'},cash=(n,c)=>c==='RUB'?rub(n):nf(Math.round(n*100)/100)+'\u00a0'+SG[c];
+const num=s=>{const v=parseFloat(String(s).replace(/[\s\u00a0₽€$%]/g,'').replace(',','.'));return isFinite(v)?Math.round(v*100)/100:NaN};
 const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
 const dt=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)},plus=(k,n)=>{const d=dt(k);d.setDate(d.getDate()+n);return key(d)};
 const M=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],MN=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
-const day=(k,y)=>{const d=dt(k);return d.getDate()+' '+M[d.getMonth()]+(y?' '+d.getFullYear():'')},days=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
+const day=(k,y)=>{const d=dt(k);return d.getDate()+' '+M[d.getMonth()]+(y?' '+d.getFullYear():'')},days=(a,b)=>Math.round((dt(b)-dt(a))/864e5),mon=k=>MN[dt(k).getMonth()]+' '+k.slice(0,4);
 const pl=(n,a,b,c)=>{const x=n%100,y=n%10;return n+' '+(x>10&&x<15?c:y===1?a:y>1&&y<5?b:c)};
-const CAT={food:'Еда',taxi:'Такси',wants:'Хотелки',other:'Другое'},today=()=>key(new Date());
+const dn=n=>pl(n,'день','дня','дней'),sum=(a,f)=>a.reduce((x,y)=>x+f(y),0),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const CAT={food:'Еда',taxi:'Такси',wants:'Хотелки',other:'Другое'},LIM=['food','taxi','wants'],today=()=>key(new Date());
+const isD=k=>/^\d{4}-\d\d-\d\d$/.test(k);
 
-/* План загружается из файла и хранится на устройстве */
-let C=null,P=[];const build=sis=>{P=C?structuredClone(sis?C.sis:C.base):[]};
-/* Состояние */
-let S={tx:{},ticks:{},plan:{}},db=null,mode='wait',got=new Set(),cat='food',view=null,undo=null;
-const eff=i=>{const b=P[i],r={...b},o=S.plan;
- for(const k of Object.keys(o).filter(k=>/^\d/.test(k)&&k<b.start&&o[k].onward).sort()){const src=P.find(x=>x.start===k),v=o[k];for(const f of['food','taxi','wants'])if(v[f]!=null)r[f]=v[f];if(src&&src.h===b.h)for(const f of['income','move'])if(v[f]!=null)r[f]=v[f]}
- const own=o[b.start];if(own)for(const f of['income','move','food','taxi','wants'])if(own[f]!=null)r[f]=own[f];return r};
-const at=k=>{let i=P.findIndex(p=>k>=p.start&&k<=p.end);return i<0?(k<P[0].start?0:P.length-1):i};
-const tick=(i,id)=>S.ticks[P[i].start+'_'+id],txs=()=>Object.entries(S.tx).map(([id,t])=>({id,...t})).sort((a,b)=>b.d.localeCompare(a.d)||b.t-a.t);
-function calc(i){const p=eff(i),s={food:0,taxi:0,wants:0,other:0};for(const t of Object.values(S.tx))if(t.c in s&&t.d>=p.start&&t.d<=p.end)s[t.c]+=t.a;
- if(i===0)for(const t of Object.values(S.tx))if(t.c in s&&t.d<p.start)s[t.c]+=t.a;
- const of=Math.max(0,s.food-p.food),ot=Math.max(0,s.taxi-p.taxi),steal=of+ot+s.other;
- const left={food:Math.max(0,p.food-s.food),taxi:Math.max(0,p.taxi-s.taxi),wants:p.wants-s.wants-steal};
- const bal=p.income+p.found-p.move-p.tasks.reduce((a,t)=>a+t[2],0)-p.food-p.taxi-p.wants;
- const card=Object.values(left).reduce((a,b)=>a+b,0)+(tick(i,'move')?0:p.move)+p.tasks.reduce((a,t)=>a+(tick(i,t[0])?0:t[2]),0)-(p.found&&!tick(i,'found')?p.found:0);
- return{p,s,of,ot,steal,left,total:left.food+left.taxi+left.wants,bal,card}}
-const saved=()=>{let n=0;P.forEach((p,i)=>{const t=tick(i,'move');if(t)n+=t.a});for(const t of Object.values(S.tx))if(t.c==='move')n+=t.a;return n};
-const fund=()=>{let n=0;P.forEach((p,i)=>{const e=tick(i,'eng');if(e)n+=e.a;if(tick(i,'engpay'))n-=20000});for(const t of Object.values(S.tx))if(t.c==='engbuy')n-=t.a;return Math.max(0,n)};
-/* Хранение */
+/* ───── Состояние ─────
+   tx     записи: траты, доход (inc), взнос (move), обмен (fx), взято из накоплений (take), пакет английского (engbuy)
+   ticks  отметки задач: «начало выплаты_задача»
+   plan   правки из первой версии приложения и переключатель сестры
+   adj    поправки к плану (изменения сумм на одну или на все следующие выплаты)
+   task   правки списка задач        deal   решения по остатку или минусу прошлых выплат
+   set    настройки                  days   дни, отмеченные как «без трат»        */
+let C=null,P=[],S=blank(),undo=null,mode='wait',view=null,cat='food',edT=false,ADV=[],payN=0;
+const memo=new Map();
+function blank(){return{tx:{},ticks:{},plan:{},adj:{},task:{},deal:{},set:{},days:{},hide:{},quest:null,won:[]}}
+const DEF={goal:{n:'Переезд',a:1000000},save:{mode:'plan',v:0,from:'',src:'cash',pl:'safe',cur:'EUR'},pay:[],rate:{},marks:[],bak:''};
+const cfg=k=>S.set[k]??DEF[k];
+const goal=()=>cfg('goal'),G=()=>goal().a,to=()=>goal().n==='Переезд'?'на переезд':'на цель «'+goal().n+'»';
+const PLC={safe:'Сейф',bank:'Накопительный счёт',other:'Другое место'},SRC={cash:'Наличкой',acc:'Со счёта'};
+const TXC=['food','taxi','wants','other','move','engbuy','inc','fx','take'];
+const obj=o=>o&&typeof o==='object'&&!Array.isArray(o)?o:{};
+/* Приводит записи любой версии к текущему виду, испорченное отбрасывает */
+function norm(o){const r=blank(),ok=(x,f)=>Object.fromEntries(Object.entries(obj(x)).filter(([,v])=>v&&f(v))),fin=x=>x==null||isFinite(x);
+ r.tx=ok(o.tx,t=>t.a>0&&TXC.includes(t.c)&&isD(t.d));r.ticks=ok(o.ticks,t=>isFinite(t.a));r.plan=obj(o.plan);
+ r.adj=ok(o.adj,a=>isD(a.from)&&a.d&&Object.values(a.d).every(isFinite));r.task=ok(o.task,a=>isD(a.from)&&a.k&&fin(a.a));r.deal=ok(o.deal,a=>a.k);
+ r.days=obj(o.days);r.hide=obj(o.hide);r.quest=o.quest&&isD(o.quest.from)?o.quest:null;r.won=Array.isArray(o.won)?o.won:[];
+ const s=obj(o.set);if(s.goal&&s.goal.n&&s.goal.a>0)r.set.goal=s.goal;if(s.save)r.set.save={...DEF.save,...s.save};
+ if(Array.isArray(s.pay))r.set.pay=s.pay.filter(c=>isD(c.from)&&Array.isArray(c.days)&&c.days.length&&c.days.every(d=>d.d>=1&&d.d<=31&&d.a>=0));
+ if(s.rate)r.set.rate=obj(s.rate);if(Array.isArray(s.marks))r.set.marks=s.marks.filter(m=>m.n&&m.a>0);if(s.bak)r.set.bak=s.bak;return r}
+const okPlan=o=>o&&['base','sis'].every(k=>Array.isArray(o[k])&&o[k].length>1&&o[k].every(p=>isD(p.start)&&isD(p.end)&&['income','move','food','taxi','wants','found'].every(f=>isFinite(p[f]))&&Array.isArray(p.tasks)&&p.tasks.every(t=>/^[a-z]+$/.test(t[0])&&isFinite(t[2]))));
+const okState=o=>o&&['tx','ticks','plan'].every(k=>o[k]&&typeof o[k]==='object')&&Object.values(o.tx).every(t=>t.a>0&&TXC.includes(t.c)&&isD(t.d));
+/* Задачи про отмену подписок и накопительный счёт убраны из плана */
+const trim=c=>{for(const k of['base','sis'])for(const p of c[k])p.tasks=p.tasks.filter(t=>t[0]!=='subs'&&t[0]!=='acc');return c};
+
+/* ───── Даты зарплаты ───── */
+const HOL=new Set(['01-01','01-02','01-03','01-04','01-05','01-06','01-07','01-08','02-23','03-08','05-01','05-09','06-12','11-04','12-31']);
+const off=k=>{const w=dt(k).getDay();return w===0||w===6||HOL.has(k.slice(5))};
+const hk=h=>h==='s'?5:h;
+function baseSched(){const m={};for(const p of C.base)if(typeof p.h==='number')m[p.h]??=p.income;return{shift:true,days:Object.entries(m).map(([d,a])=>({d:+d,a}))}}
+const pays=()=>[...cfg('pay')].sort((a,b)=>a.from.localeCompare(b.from)||a.t-b.t);
+const sched=k=>{const L=pays();return L.filter(c=>c.from<=k).pop()||baseSched()},lastSched=()=>pays().pop()||baseSched();
+const sameDays=(a,b)=>a.shift!==false===(b.shift!==false)&&a.days.map(x=>x.d).sort().join()===b.days.map(x=>x.d).sort().join();
+function gen(c,from,last){const o={},s=dt(from);let y=s.getFullYear(),m=s.getMonth();
+ for(let n=0;n<140;n++){for(const x of c.days){const l=new Date(y,m+1,0).getDate();let k=key(new Date(y,m,Math.min(x.d,l)));if(c.shift!==false)while(off(k))k=plus(k,-1);
+  if(k>=from&&k<last){o[k]??={start:k,h:x.d,income:0};o[k].income+=x.a}}if(++m>11){m=0;y++}if(key(new Date(y,m,1))>plus(last,31))break}
+ return Object.values(o).sort((a,b)=>a.start.localeCompare(b.start))}
+/* Новые даты зарплаты: лимиты делятся по дням, обязательные платежи переезжают в ближайшую выплату, остальное идёт в цель */
+function regen(c,seg){const old=P.map((p,i)=>({...p,...eff(i,true)})),last=P[P.length-1].end,N=gen(c,c.from,last);if(!N.length)return;
+ const keep=P.filter(p=>p.start<c.from);if(!keep.length)return;keep[keep.length-1].end=plus(N[0].start,-1);
+ const nw=N.map((x,j)=>{const end=N[j+1]?plus(N[j+1].start,-1):last,a=j?x.start:c.from,src=old.filter(o=>o.start>=a&&o.start<=end),r={...x,end,seg,sf:c.from,found:sum(src,o=>o.found),by:src.map(o=>o.by).filter(Boolean).pop(),tasks:[]};
+  for(const f of LIM)r[f]=Math.round(sum(old,o=>{const d=days(o.start>x.start?o.start:x.start,o.end<end?o.end:end)+1;return d>0?o[f]*d/(days(o.start,o.end)+1):0})/100)*100;
+  for(const o of src)for(const t of o.tasks){let id=t.id;const q=r.tasks.find(q=>q[0]===id&&q[1]===t.l);if(q){q[2]+=t.a;continue}while(r.tasks.some(q=>q[0]===id))id+='b';r.tasks.push([id,t.l,t.a,t.s])}
+  r.move=Math.floor((r.income+r.found-sum(r.tasks,t=>t[2])-r.food-r.taxi-r.wants)/500)*500;return r});
+ for(let j=nw.length-1;j>0;j--)if(nw[j].move<0){const x=Math.min(-nw[j].move,Math.max(0,nw[j-1].move));if(x>0){nw[j-1].move-=x;nw[j-1].res=(nw[j-1].res||0)+x;nw[j].move+=x;nw[j].carry=(nw[j].carry||0)+x}}
+ for(const r of nw)r.move=Math.max(0,r.move);P=[...keep,...nw]}
+function build(){memo.clear();P=C?structuredClone(S.plan.cfg?.sis?C.sis:C.base):[];if(!C)return;let prev=baseSched();
+ pays().forEach((c,k)=>{payN=k;memo.clear();if(!sameDays(c,prev))regen(c,k);prev=c});payN=pays().length;memo.clear()}
+
+/* ───── План одной выплаты с учётом всех правок ───── */
+const take=(r,n,order)=>{for(const f of order){const x=Math.min(n,Math.max(0,r[f]));r[f]-=x;n-=x}return n};
+const hits=(e,b)=>e.sc==='one'?b.start===e.from:b.start>=e.from&&(!e.to||b.start<=e.to)&&e.from>=(b.sf||'')&&(e.sc!=='same'||hk(b.h)===hk(e.h));
+const byT=o=>Object.entries(o).map(([id,e])=>({id,...e})).sort((a,b)=>(a.t||0)-(b.t||0));
+function eff(i,core){const mk=i+(core?'c':'');if(memo.has(mk))return memo.get(mk);
+ const b=P[i],r={...b,carry:b.carry||0,res:b.res||0,extra:0,open:0,tasks:b.tasks.map(t=>({id:t[0],l:t[1],a:t[2],s:t[3]}))},o=S.plan;
+ for(const k of Object.keys(o).filter(k=>isD(k)&&k<b.start&&k>=(b.sf||'')&&o[k].onward).sort()){const src=P.find(x=>x.start===k),v=o[k];for(const f of LIM)if(v[f]!=null)r[f]=v[f];if(src&&src.h===b.h)for(const f of['income','move'])if(v[f]!=null)r[f]=v[f]}
+ const own=o[b.start];if(own)for(const f of['income','move',...LIM])if(own[f]!=null)r[f]=own[f];
+ if(!b.prep){let prev=baseSched();pays().slice(0,payN).forEach((c,k)=>{if(k>(b.seg??-1)&&b.start>=c.from){const f=(s)=>s.days.find(x=>x.d===hk(b.h))?.a,d=(f(c)??0)-(f(prev)??0);r.income+=d;
+   if(d>0){const g=c.sp==='wants'?0:c.sp==='half'?Math.round(d/2):d;r.move+=g;r.wants+=d-g}else if(d<0)take(r,-d,c.sp==='goal'?['move','wants']:['wants','move'])}prev=c});
+  const sv=cfg('save');if(sv.mode!=='plan'&&b.start>=sv.from){const m=sv.mode==='fix'?sv.v:Math.round(r.income*sv.v/1e4)*100,d=m-r.move;r.move=m;r.wants=Math.max(0,r.wants-d)}}
+ for(const e of byT(S.adj))if(hits(e,b))for(const f in e.d)r[f]=Math.max(0,(r[f]||0)+e.d[f]);
+ for(const e of byT(S.task))if(hits(e,b)){const j=r.tasks.findIndex(t=>t.id===e.k);if(e.add){if(j<0)r.tasks.push({id:e.k,l:e.l,a:e.a||0,s:e.s})}else if(j>=0){if(e.del)r.tasks.splice(j,1);else{if(e.l!=null)r.tasks[j].l=e.l;if(e.a!=null)r.tasks[j].a=e.a}}}
+ if(!core){
+  for(const[id,t]of Object.entries(S.tx))if(t.c==='inc'&&inP(t.d,i)){r.extra+=t.a;let g=t.to==='goal'?t.a:t.to==='half'?Math.round(t.a/2):0;if(t.to==='found'){const u=Math.min(r.found,t.a);r.found-=u;g=t.a-u}else r.wants+=t.a-g;
+   if(g>0)r.tasks.unshift({id:'x'+id,l:'Отложить из дохода',a:g,s:t.n,g:1})}
+  const dl=i>0&&S.deal[P[i-1].start];if(dl&&dl.k==='life'){r.open=dl.a;r.wants+=dl.a}}
+ r.bal=r.income+r.found+r.carry+r.extra+r.open-r.res-r.move-sum(r.tasks,t=>t.a)-r.food-r.taxi-r.wants;
+ if(!core)r.bal-=sum(Object.values(S.tx),t=>t.c==='move'&&t.from==='free'&&inP(t.d,i)?t.a:0);
+ memo.set(mk,r);return r}
+const inP=(d,i)=>d<=P[i].end&&(d>=P[i].start||i===0);
+const at=k=>{const i=P.findIndex(p=>k>=p.start&&k<=p.end);return i<0?(k<P[0].start?0:P.length-1):i};
+const tick=(i,id)=>S.ticks[P[i].start+'_'+id];
+const txs=()=>Object.entries(S.tx).map(([id,t])=>({id,...t})).sort((a,b)=>b.d.localeCompare(a.d)||b.t-a.t);
+/* Итог выплаты: сколько потрачено, сколько осталось, сколько должно быть на руках */
+function calc(i){const mk='k'+i;if(memo.has(mk))return memo.get(mk);const p=eff(i),s={food:0,taxi:0,wants:0,other:0};let life=0,out=0,n=0;
+ for(const t of Object.values(S.tx))if(inP(t.d,i)){if(t.c in s){s[t.c]+=t.a;n++}else if(t.c==='move'&&t.from==='life')life+=t.a;else if(t.c==='move'&&t.from==='free')out+=t.a}
+ let over=0;for(const t of p.tasks){const k=tick(i,t.id);if(k)over+=t.g?Math.max(0,k.a-t.a):k.a-t.a}const mv=tick(i,'move');if(mv)over+=Math.max(0,mv.a-p.move);
+ const of=Math.max(0,s.food-p.food),ot=Math.max(0,s.taxi-p.taxi),short=!p.prep&&p.bal<=-500?-p.bal:0,steal=of+ot+s.other+life+over+short;
+ const left={food:Math.max(0,p.food-s.food),taxi:Math.max(0,p.taxi-s.taxi),wants:p.wants-s.wants-steal},total=left.food+left.taxi+left.wants;
+ const pre=P[i].start+'_';let paid=0;for(const[k,t]of Object.entries(S.ticks))if(k.startsWith(pre)&&k!==pre+'found'&&k!==pre+'left')paid+=t.a;
+ const ft=tick(i,'found'),r={p,s,n,of,ot,life,over,short,steal,left,total,bal:p.bal,own:p.income+p.extra+p.carry+(ft?ft.a:0)-paid-s.food-s.taxi-s.wants-s.other-life-out};memo.set(mk,r);return r}
+const decided=i=>S.deal[P[i].start]||tick(i,'left');
+const onHand=i=>{let o=eff(i).open;if(!o&&(i>1||i===1&&calc(0).p.extra>0)&&!decided(i-1)){const q=calc(i-1);if((q.n||i===1)&&q.total>=100)o=q.total}return calc(i).own+o};
+
+/* ───── Накопления ───── */
+const isG=(k,t)=>/_move$/.test(k)||t.g;
+const deps=()=>[...Object.entries(S.ticks).filter(([k,t])=>isG(k,t)&&t.a>0).map(([k,t])=>({...t,d:t.d||k.slice(0,10),tk:k,n:/_move$/.test(k)?'Взнос с выплаты '+day(k.slice(0,10)):'Из дохода'})),...txs().filter(t=>t.c==='move')].sort((a,b)=>b.d.localeCompare(a.d));
+const flow=()=>[...deps().map(x=>[x.d,x.a]),...txs().filter(t=>t.c==='take').map(t=>[t.d,-t.a])].sort((a,b)=>a[0].localeCompare(b[0]));
+const saved=()=>sum(flow(),x=>x[1]);
+function hold(){const H={RUB:{n:0,a:0},EUR:{n:0,a:0},USD:{n:0,a:0}},cv=t=>t.cur&&t.cur!=='RUB'&&t.fx>0;
+ for(const x of deps())if(cv(x)){H[x.cur].n+=x.fx;H[x.cur].a+=x.a}else{H.RUB.n+=x.a;H.RUB.a+=x.a}
+ for(const t of Object.values(S.tx)){if(t.c==='fx'&&cv(t)){H.RUB.n-=t.a;H.RUB.a-=t.a;H[t.cur].n+=t.fx;H[t.cur].a+=t.a}if(t.c==='take'){if(cv(t)){H[t.cur].n-=t.fx;H[t.cur].a-=t.a}else{H.RUB.n-=t.a;H.RUB.a-=t.a}}}return H}
+const fund=()=>Math.max(0,sum(Object.entries(S.ticks),([k,t])=>/_eng$/.test(k)?t.a:/_engpay$/.test(k)?-20000:0)-sum(Object.values(S.tx),t=>t.c==='engbuy'?t.a:0));
+const pend=i=>sum(eff(i).tasks,t=>t.g&&!tick(i,t.id)?t.a:0);
+/* Прогноз: будущие взносы по плану, после конца плана средним темпом последнего года */
+function future(plusM=0){const o=[],ci=at(today()),per=plusM*12/Math.max(1,P.filter(p=>p.start>='2028-01-01'&&p.start<'2029-01-01').length||24),g=G();let n=saved();
+ for(let i=ci;i<P.length;i++){if(P[i].prep)continue;n+=(tick(i,'move')?0:eff(i).move)+pend(i)+(i>ci?per:0);o.push([P[i].start,n]);if(n>=g)return o}
+ const y=P.slice(-24),m=sum(y,(p)=>eff(P.indexOf(p)).move+per)/(days(y[0].start,P[P.length-1].end)/30.44);if(m<1)return o;
+ for(let k=1,d=dt(P[P.length-1].start);k<720;k++){d.setMonth(d.getMonth()+1);n+=m;o.push([key(d),n]);if(n>=g)break}return o}
+function when(plusM=0){if(saved()>=G())return today();const e=future(plusM).pop();return e&&e[1]>=G()?e[0]:null}
+const whenT=k=>k?mon(k):'пока не видно';
+/* «А что, если»: пробует изменение на копии и возвращает прогноз */
+function sim(fn){const keep=S;try{S=structuredClone(S);fn(S);build();const L=P.map((p,i)=>i).filter(i=>!P[i].prep&&P[i].end>=today()).slice(0,30).map(i=>[P[i].start,eff(i).wants,eff(i).bal]);return{w:when(),min:[...L].sort((a,b)=>a[1]-b[1]||a[2]-b[2])[0],gap:[...L].sort((a,b)=>a[2]-b[2])[0]}}catch{return{w:null}}finally{S=keep;build()}}
+const shift=fn=>{const a=when(),b=sim(fn).w;return a&&b?a.slice(0,7)===b.slice(0,7)?'Срок цели не изменится':'Цель: '+mon(a)+' → '+mon(b):b?'Цель: '+mon(b):'С такими взносами срок не посчитать'};
+
+/* ───── Серии, ступени, отметки ───── */
+const lvl=()=>clamp(Math.floor(saved()/G()*10+1e-9),0,10);
+function payRun(){const ci=at(today()),D=deps();let run=0,best=0,cur=0;for(let i=1;i<=ci;i++){const ok=tick(i,'move')||D.some(x=>x.d>=P[i].start&&x.d<=P[i].end);if(ok){run++;best=Math.max(best,run)}else if(i<ci)run=0}cur=run;return{cur,best}}
+function dayRun(){const D=new Set([...Object.values(S.tx).filter(t=>t.c in CAT).map(t=>t.d),...Object.keys(S.days)]);let best=0;for(const d of D)if(!D.has(plus(d,-1))){let n=1;while(D.has(plus(d,n)))n++;best=Math.max(best,n)}
+ let k=today(),cur=0;if(!D.has(k))k=plus(k,-1);while(D.has(k)){cur++;k=plus(k,-1)}return{cur,best,D}}
+function badges(){const s=saved(),g=G(),p=payRun(),d=dayRun(),H=hold(),ci=at(today()),done=P.map((x,i)=>i).filter(i=>i>0&&i<ci&&calc(i).n>2);
+ return[['1','Первый взнос',deps().length>0],['€','Первая валюта',H.EUR.n>0||H.USD.n>0],['7','Неделя записей подряд',d.best>=7],['+','Взнос сверх плана',Object.values(S.tx).some(t=>t.c==='move')],
+ ['3×','Три выплаты подряд',p.best>=3],['≥0','Выплата закрыта без минуса',done.some(i=>calc(i).total>=0)],['✓','Выполнен вызов',S.won.length>0],['30','Месяц записей подряд',d.best>=30],
+ ['12×','Двенадцать выплат подряд',p.best>=12],['¼','Четверть цели',s>=g/4],['½','Половина цели',s>=g/2],['100','Цель собрана',s>=g]]}
+
+/* ───── Хранение ───── */
 const local=()=>{try{localStorage.setItem('budget-v1',JSON.stringify(S));return true}catch{return false}};
-async function put(c,id,v){const old=S[c][id];if(v)S[c][id]=v;else delete S[c][id];
- if(!local()){if(old)S[c][id]=old;else delete S[c][id];toast('Не сохранилось: телефон не даёт место для записи');render();return false}
- if(c==='plan')build(!!S.plan.cfg?.sis);render();return true}
-const note=t=>{$('net').hidden=!t;$('net').firstElementChild.textContent=t||''};
-let tt;function toast(t,fn){const b=$('toast');b.hidden=false;b.firstElementChild.textContent=t;b.lastElementChild.hidden=!fn;undo=fn;clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,6000)}
+let tt;function toast(t,fn){const b=$('toast');b.hidden=false;b.firstElementChild.textContent=t;b.lastElementChild.hidden=!fn;undo=fn;clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,7000)}
 $('toast').lastElementChild.onclick=()=>{$('toast').hidden=true;undo&&undo()};
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-/* Диалог */
-let dsub=null;function ask(title,fields,ok,alt){$('dh').textContent=title;$('df').innerHTML=fields;$('derr').textContent='';dsub=ok;$('dalt').hidden=!alt;if(alt){$('dalt').textContent=alt[0];$('dalt').onclick=async()=>{if(await alt[1]()!==false)$('dlg').close()}}$('dlg').showModal()}
-$('dlg').querySelector('form').onsubmit=async e=>{e.preventDefault();$('dok').disabled=true;const r=await dsub();$('dok').disabled=false;if(typeof r==='string')$('derr').textContent=r;else if(r!==false)$('dlg').close()};$('dno').onclick=()=>$('dlg').close();
-const F=(id,l,v,x='inputmode="decimal"')=>`<label>${l}<input id="${id}" value="${esc(v)}" ${x}></label>`;
-/* Экраны */
-const rowTx=t=>`<button class="tx" data-tx="${esc(t.id)}"><span>${esc(t.c==='move'?'На переезд':t.c==='engbuy'?'Пакет английского':CAT[t.c])}${t.n?'<br><span class="mut">'+esc(t.n)+'</span>':''}</span><b>${rub(t.a)}</b></button>`;
-function tab(){const h=location.hash.slice(1);return['payout','move','log'].includes(h)?h:'today'}
-function render(){
- const T=tab(),now=today(),ci=at(now),c=calc(ci),nx=P[ci+1],left=nx?Math.max(1,days(now,nx.start)):1;if(view==null)view=ci;
- for(const v of['today','payout','move','log'])$('v-'+v).hidden=v!==T;
- document.querySelectorAll('#tabs a').forEach(a=>a.hash==='#'+T?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- $('save').disabled=mode==='wait';const sum=saved(),pct=Math.min(100,sum/1e4);
+/* Любое изменение идёт через commit: сохраняет, пересчитывает план, даёт отменить */
+function commit(fn,msg){const old=S,g0=G(),s0=saved(),l0=lvl(),b0=badges().map(b=>b[2]),m0=cfg('marks').filter(m=>m.a<=s0).length;S=structuredClone(S);fn(S);
+ if(!local()){S=old;toast('Не сохранилось: телефон не даёт место для записи');render();return false}
+ build();render();const nb=badges().filter((b,i)=>b[2]&&!b0[i]).map(b=>b[1]),s1=saved(),l1=lvl();
+ let t=typeof msg==='function'?msg():msg||'';if(nb.length)t+=(t?'. ':'')+'Новая отметка: '+nb.map(x=>x.toLowerCase()).join(', ');
+ if(t)toast(t,()=>{S=old;local();build();render()});else $('toast').hidden=true;
+ if(G()===g0&&s1>s0){const mk=cfg('marks').filter(m=>m.a<=s1);if(l1>l0||mk.length>m0)party(l1,l1>l0?null:mk.sort((a,b)=>b.a-a.a)[0].n)}return true}
+const stairs=()=>{const x=saved()/G()*10;return'<div class="stairs" role="img" aria-label="Собрано '+Math.floor(saved()/G()*100)+'% цели">'+Array.from({length:10},(_,i)=>`<i style="height:${16+i*8.4}%;--n:${i};--f:${(clamp(x-i,0,1)*100).toFixed(1)}%"></i>`).join('')+'</div>'};
+function party(l,mark){const e=when();$('wh').textContent=l>=10?'Цель собрана':mark?'Хватает: '+mark:'Ступень '+l+' из 10';$('wst').innerHTML=stairs();
+ $('wp').textContent=l>=10?goal().n+': '+rub(saved())+'. Можно поставить следующую цель в настройках.':'Накоплено '+rub(saved())+', осталось '+rub(G()-saved())+(e?'. Прогноз: '+mon(e):'')+'.';
+ if($('dlg').open)$('dlg').close();$('win').classList.add('pop');$('win').showModal()}
+$('wok').onclick=()=>$('win').close();
+
+/* ───── Диалог ───── */
+let dsub=null,dlv=null;
+function ask(title,fields,ok,o={}){$('dh').textContent=title;$('df').innerHTML=fields;$('derr').textContent='';dsub=ok;dlv=o.live||null;$('dok').textContent=o.ok||'Сохранить';$('dok').hidden=!ok;$('dalt').hidden=!o.alt;if(o.alt){$('dalt').textContent=o.alt[0];$('dalt').onclick=()=>{if(o.alt[1]()!==false)$('dlg').close()}}live();if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0}
+const live=()=>{$('dlive').textContent=dlv?dlv()||'':''};
+$('df').addEventListener('input',()=>{$('derr').textContent='';live()});
+$('dlg').querySelector('form').onsubmit=e=>{e.preventDefault();if(!dsub)return;const r=dsub();if(typeof r==='string')$('derr').textContent=r;else if(r!==false&&$('dlg').open)$('dlg').close()};$('dno').onclick=()=>$('dlg').close();$('dlg').addEventListener('close',()=>C&&render());
+const F=(id,l,v,x='inputmode="decimal"')=>`<label id="l-${id}"><span>${l}</span><input id="${id}" value="${esc(v)}" ${x}></label>`;
+const SEL=(id,l,o,v)=>`<label id="l-${id}"><span>${l}</span><select id="${id}">${Object.entries(o).map(([k,t])=>`<option value="${esc(k)}" ${String(v)===k?'selected':''}>${esc(t)}</option>`).join('')}</select></label>`;
+const TXT='maxlength="80"',DATE='type="date"',NEED='Введите сумму больше нуля',SCO={one:'Только эта выплата',same:'Каждая такая же, раз в месяц',all:'Эта и все следующие'};
+
+/* Взнос в накопления: сумма, откуда, валюта */
+const curF=(v,l)=>SEL('q3',l||'В чём хранить',{EUR:'Евро',USD:'Доллары',RUB:'Рубли'},v.cur)+F('q4','',v.fx||'','inputmode="decimal" placeholder="Можно заполнить позже"');
+const curL=()=>{const c=$('q3').value,a=num($('q1').value),x=num($('q4').value);$('l-q4').hidden=c==='RUB';$('l-q4').firstElementChild.textContent='Сколько получилось, '+SG[c];return c!=='RUB'&&a>0&&x>0?'Курс '+nf(Math.round(a/x*100)/100)+' ₽ за '+SG[c]:''};
+const curV=()=>{const c=$('q3').value,a=num($('q1').value),x=num($('q4').value);if(!(a>0))return NEED;if(c==='RUB')return{a,cur:c};if($('q4').value.trim()&&!(x>0))return'Проверьте сумму в валюте';if(x>0&&(a/x<20||a/x>1000))return'Проверьте суммы: курс получается '+nf(Math.round(a/x*100)/100)+' ₽';return x>0?{a,cur:c,fx:x}:{a,cur:c}};
+function depAsk(title,a,save,o={}){const v={...cfg('save'),...o.v};ask(title,F('q1','Сумма, ₽',a||'')+(o.from?SEL('q5','Откуда деньги',{out:'Со стороны: подарок, продажа, премия',life:'Из денег на жизнь'},o.from):'')+SEL('q2','Как откладываю',SRC,v.src)+curF(v)+(o.date?F('q7','Дата',o.date,DATE):'')+(o.note!=null?F('q6','Заметка',o.note,TXT):''),()=>{const r=curV();if(typeof r==='string')return r;r.src=$('q2').value;r.pl=v.pl;if(o.from)r.from=$('q5').value;if(o.note!=null)r.n=$('q6').value.trim();if(o.date){if(!$('q7').value)return'Нужна дата';r.d=$('q7').value}return save(r)},{live:curL,alt:o.alt,ok:o.ok||'Отложено'})}
+const depMsg=()=>{const s=saved(),n=(lvl()+1)*G()/10;return'Накоплено '+rub(s)+(s<G()?', до следующей ступени '+rub(n-s):'')};
+const extraDep=(a,from,n='',d)=>depAsk('Отложить '+to(),a,r=>commit(s=>{s.tx[nid()]={...r,c:'move',d:d||today(),t:Date.now()}},depMsg),{from,note:n});
+const tickDep=(i,id,a)=>{const k=P[i].start+'_'+id,old=S.ticks[k];depAsk('Отложить '+to(),old?old.a:a,r=>commit(s=>{s.ticks[k]={...r,d:old?.d||today(),g:1}},depMsg),{v:old,alt:old?['Снять отметку',()=>commit(s=>{delete s.ticks[k]},'Отметка снята')]:null})};
+
+/* Доход сверху зарплаты */
+function incAsk(o={}){const ci=at(today()),c=calc(ci),f=c.p.found>0&&!tick(ci,'found'),W={goal:'Всё '+to(),half:'Половину '+to()+', половину на жизнь',wants:c.total<0?'Закрыть перерасход':'Всё на жизнь'};if(f)W.found='Закрыть «найти со стороны», '+rub(c.p.found);
+ ask('Пришёл доход','<p class="mut">Зарплата уже есть в плане. Здесь всё, что пришло сверху.</p>'+F('x1','Сумма, ₽',o.a||'')+F('x2','Откуда','',TXT+' placeholder="Подработка, премия, продажа"')+SEL('x3','Куда направить',W,o.to||(f?'found':c.total<0?'wants':'goal'))+F('x4','Дата',today(),DATE),()=>{const a=num($('x1').value);if(!(a>0))return NEED;if(!$('x4').value)return'Нужна дата';const w=$('x3').value;return commit(s=>{s.tx[nid()]={c:'inc',a,to:w,n:$('x2').value.trim(),d:$('x4').value,t:Date.now()}},w==='wants'?'Доход добавлен к деньгам на жизнь':w==='found'?'Доход записан':'Доход записан. В «Выплате» появилась задача отложить')},
+ {live:()=>{const a=num($('x1').value),w=$('x3').value;return a>0?shift(s=>{s.tx.sim={c:'inc',a,to:w,d:today(),t:1}}):''}})}
+
+/* Правки плана */
+const NMF={income:'Доход',move:'Взнос',food:'Еда',taxi:'Такси',wants:'Хотелки',found:'Найти со стороны'};
+const addAdj=(s,from,sc,d,why,x={})=>{s.adj[nid()]={from,sc,d,why,t:Date.now(),...x}};
+function planAsk(i){const k=P[i].start,p=eff(i),fs=['income','move',...LIM,...(p.found?['found']:[])],L={...NMF,income:'Зарплата, ₽',move:'Отложить '+to()};
+ const D=()=>{const d={};for(const f of fs){const v=num($('e-'+f).value);if(!(v>=0))return null;if(v!==p[f])d[f]=v-p[f]}return d};
+ const mine=S.plan[k]||Object.values(S.adj).some(a=>a.from===k);
+ ask('Выплата '+day(k),fs.map(f=>F('e-'+f,L[f],p[f])).join('')+SEL('e-sc','Где менять',SCO,'one'),()=>{const d=D();if(!d)return'Проверьте суммы: нужны числа от нуля';if(!Object.keys(d).length)return true;return commit(s=>addAdj(s,k,$('e-sc').value,d,'Правка выплаты',{h:P[i].h}),'План изменён')},
+ {live:()=>{const d=D();if(!d||!Object.keys(d).length)return'';const b=p.bal+(d.income||0)+(d.found||0)-(d.move||0)-(d.food||0)-(d.taxi||0)-(d.wants||0),sc=$('e-sc').value;return(b<=-500?'Не хватает '+rub(-b)+'. ':b>=500?'Свободно '+rub(b)+'. ':'')+shift(s=>addAdj(s,k,sc,d,'',{h:P[i].h}))+(sc!=='one'?'. Разница прибавится к плану каждой выплаты':'')},
+ alt:mine?['Вернуть как в плане',()=>commit(s=>{delete s.plan[k];for(const a in s.adj)if(s.adj[a].from===k)delete s.adj[a]},'Правки этой выплаты убраны')]:null})}
+function balAsk(i){const p=eff(i),k=P[i].start,x=Math.round(-p.bal);ask('Не хватает '+rub(x),SEL('b1','Откуда взять',{wants:'Из хотелок',food:'Из еды',taxi:'Из такси',move:'Уменьшить взнос',found:'Найду со стороны'},'wants')+SEL('b2','Где менять',SCO,'one'),()=>{const f=$('b1').value;if(f!=='found'&&p[f]<x)return'Там только '+rub(p[f])+', выберите другое';return commit(s=>addAdj(s,k,$('b2').value,{[f]:f==='found'?x:-x},'Закрыта нехватка',{h:P[i].h}),'План снова сходится')},{live:()=>{const f=$('b1').value;return shift(s=>addAdj(s,k,$('b2').value,{[f]:f==='found'?x:-x},'',{h:P[i].h}))}})}
+
+/* Задачи выплаты */
+function taskAsk(i,id){const k=P[i].start,t=id&&eff(i).tasks.find(t=>t.id===id);if(id&&!t)return;
+ ask(t?'Изменить задачу':'Новая задача',F('t1','Что сделать',t?t.l:'',TXT)+F('t2','Сумма, ₽. Можно оставить 0',t?t.a:0)+SEL('t3','Где менять',t?{one:SCO.one,all:'Эта и все следующие, где она есть'}:SCO,'one'),()=>{const l=$('t1').value.trim(),a=num($('t2').value||0),sc=$('t3').value;if(!l)return'Напишите, что сделать';if(!(a>=0))return'Сумма должна быть числом от нуля';
+  if(!t)return commit(s=>{const n=nid();s.task[n]={add:1,k:'u'+n,l,a,from:k,sc,h:P[i].h,t:Date.now()}},()=>{const b=eff(i).bal;return'Задача добавлена'+(b<=-500?'. На неё не хватает '+rub(-b):'')});
+  const e={k:id,from:k,sc,t:Date.now()};if(l!==t.l)e.l=l;if(a!==t.a)e.a=a;if(e.l==null&&e.a==null)return true;return commit(s=>{s.task[nid()]=e},()=>{const b=eff(i).bal;return'Задача изменена'+(b<=-500?'. Плану не хватает '+rub(-b):b>=500?'. Освободилось '+rub(b):'')})},
+ {alt:t?['Удалить задачу',()=>commit(s=>{const sc=$('t3').value;s.task[nid()]={k:id,del:1,from:k,sc,t:Date.now()};delete s.ticks[k+'_'+id]},()=>{const b=eff(i).bal;return'Удалено'+(b>=500?'. Освободилось '+rub(b)+', можно отложить':'')})]:null})}
+
+/* Сверка с реальными деньгами */
+function recAsk(i,past){const exp=past?calc(i).total:onHand(i),d=past?P[i].end:today();ask(past?'Сколько осталось на самом деле':'Сверить деньги',`<p>${past?'По записям с прошлой выплаты осталось':'По записям на карте и наличкой, без накоплений, должно быть'} <b>${rub(exp)}</b>.</p>`+F('r1',past?'Осталось, ₽':'Есть на самом деле, ₽',''),()=>{const v=num($('r1').value);if(!(v>=0))return'Введите сумму';const x=Math.round(exp-v);if(!x&&past)return commit(s=>{s.deal[P[i].start]={k:'life',a:v}},'Остаток добавлен к деньгам на жизнь');if(!x){toast('Всё сходится');return true}
+  return commit(s=>{s.tx[nid()]=x>0?{c:'other',a:x,n:'Сверка: незаписанные траты',d,t:Date.now()}:{c:'inc',a:-x,to:'wants',n:'Сверка: лишние деньги',d,t:Date.now()}},x>0?'Записано в «Другое»: '+rub(x):'Добавлено к деньгам на жизнь: '+rub(-x))},
+ {live:()=>{const v=num($('r1').value);if(!(v>=0))return'';const x=Math.round(exp-v);return!x?'Сходится':x>0?'Не записано трат на '+rub(x):'Лишние '+rub(-x)+', запишу как доход'}})}
+
+/* Решение по минусу прошлой выплаты */
+function debt(pr,a,k){const ci=pr+1,i=k==='move'&&tick(ci,'move')?ci+1:ci,n=k==='spread'?3:1,part=Math.ceil(a/n),e=P[Math.min(P.length-1,i+n-1)].start;
+ return s=>{s.deal[P[pr].start]={k,a:-a,d:today()};if(k==='self')return;const x={from:P[i].start,sc:n>1?'all':'one',t:Date.now()};if(n>1)x.to=e;
+  s.task[nid()]={...x,add:1,k:'u'+nid(),l:'Закрыть перерасход',a:part};addAdj(s,x.from,x.sc,{[k==='move'?'move':'wants']:-part},'Закрытие перерасхода',n>1?{to:e}:{})}}
+
+/* ───── Советы: что делать, если жизнь пошла не по плану ───── */
+function advice(){const o=[],now=today(),ci=at(now),c=calc(ci),p=c.p,nx=P[ci+1],k0=P[ci].start,left=nx?Math.max(1,days(now,nx.start)):1,ed=days(k0,now)+1,D=days(k0,P[ci].end)+1;
+ const add=(w,k,t,x,b,h)=>{if(!S.hide[k])o.push({w,k,t,x,b,h})};
+ if((ci>1||ci===1&&calc(0).p.extra>0&&calc(0).total>=100)&&!decided(ci-1)){const pr=ci-1,q=calc(pr),a=Math.round(Math.abs(q.total)),k='pr'+P[pr].start;
+  if(!q.n&&q.total>=100)add('today',k,'Как закрылась прошлая выплата?','Трат за неё не записано. Укажите, сколько денег осталось, и план подстроится.',[['Указать остаток',()=>recAsk(pr,true),1]],1);
+  else if(q.total>=100)add('today move',k,'С прошлой выплаты осталось '+rub(a),'Потрачено меньше плана. Решите, куда это направить.',[['Отложить '+to(),()=>depAsk('Отложить '+to(),a,r=>commit(s=>{s.tx[nid()]={...r,c:'move',from:'prev',n:'Остаток с прошлой выплаты',d:today(),t:Date.now()};s.deal[P[pr].start]={k:'goal',a:r.a};if(a-r.a>=100)s.deal[P[pr].start]={k:'life',a:a-r.a}},depMsg)),1],['Добавить к деньгам на жизнь',()=>commit(s=>{s.deal[P[pr].start]={k:'life',a}},'Добавлено к хотелкам')],['Осталось другое',()=>recAsk(pr,true)]]);
+  else if(q.total<=-100){const N=k=>shift(debt(pr,a,k));add('today',k,'Прошлая выплата закрылась в минус '+rub(a),'Накопления не трогаем. Выберите, как вернуть этот минус.',[...(eff(ci).wants>=a?[['Из хотелок этой выплаты',()=>commit(debt(pr,a,'wants'),'Минус закроется из хотелок'),1]]:[]),['По '+rub(Math.ceil(a/3))+' из хотелок трёх выплат',()=>commit(debt(pr,a,'spread'),'Минус разложен на три выплаты'),eff(ci).wants<a],['Уже закрыто: нашлись деньги',()=>commit(debt(pr,a,'self'),'Минус закрыт')],['Уменьшить взнос. '+N('move'),()=>commit(debt(pr,a,'move'),'Взнос уменьшен')]])}}
+ if(!p.prep){
+  if(p.move>0&&!tick(ci,'move'))add('today move','mv'+k0,'Сначала отложите '+rub(p.move),'Пока деньги не потрачены. '+(cfg('save').cur==='RUB'?'Потом всё остальное.':'Сразу обменяйте на '+(cfg('save').cur==='EUR'?'евро':'доллары')+' и впишите, сколько получилось.'),[['Отложить',()=>tickDep(ci,'move',p.move),1]]);
+  if(c.total<0)add('today','ov'+k0,'Деньги на жизнь кончились','Перерасход '+rub(-c.total)+', до выплаты '+dn(left)+'. Накопления не трогайте: в день выплаты приложение предложит, как разложить минус.',[['Записать доход',()=>incAsk({a:Math.round(-c.total),to:'wants'}),1],['Сверить деньги',()=>recAsk(ci)]],1);
+  if(p.found>0&&!tick(ci,'found')){const m=/(\d+)\s+(\S+)/.exec(p.by||''),mi=m?M.indexOf(m[2]):-1;let by=plus(k0,Math.floor(D/2));if(mi>=0){by=k0.slice(0,4)+'-'+String(mi+1).padStart(2,'0')+'-'+m[1].padStart(2,'0');if(by<k0)by=(+k0.slice(0,4)+1)+by.slice(4)}
+   if(now>=by)add('today','fd'+k0,'Нашлись '+rub(p.found)+' со стороны?','План на них рассчитывал. Если не нашлись, хотелок станет меньше на эту сумму.',[['Да, записать доход',()=>incAsk({a:p.found,to:'found'}),1],['Нет, убрать из хотелок',()=>commit(s=>addAdj(s,k0,'one',{found:-p.found,wants:-Math.min(p.found,p.wants)},'Не нашлось со стороны'),'Лимит хотелок уменьшен')]])}
+  if(c.total>=0&&ed>=4&&left>1)for(const f of['food','taxi']){const s=c.s[f],n=Object.values(S.tx).filter(t=>t.c===f&&inP(t.d,ci)).length,d=s/ed,pj=s+d*(left-1);if(n<3||s>p[f]||pj<=p[f]*1.1)continue;
+   const need=Math.ceil((pj-p[f])/500)*500,give=Math.min(need,Math.floor(Math.max(0,c.left.wants)/500)*500),e=plus(now,Math.floor(c.left[f]/d));
+   add('today','fast'+f+k0,(f==='food'?'Еда':'Такси')+': деньги кончатся '+day(e),'Сейчас уходит '+rub(d)+' в день. Чтобы дотянуть до выплаты, нужно не больше '+rub(Math.floor(c.left[f]/left/10)*10)+'.',give>=500?[['Добавить '+rub(give)+' из хотелок',()=>commit(s=>addAdj(s,k0,'one',{[f]:give,wants:-give},'Перенос из хотелок'),'Лимит увеличен на '+rub(give)),1]]:[],1)}
+  if(ed/D>=.6&&left>=1&&c.n>=5&&tick(ci,'move')){const x=Math.floor((c.total-(c.s.food+c.s.taxi+c.s.wants+c.s.other)/ed*(left-1))/500)*500;if(x>=1500)add('today move','ah'+k0,'Идёте экономнее плана','К выплате останется примерно '+rub(x)+'. Можно отложить уже сейчас.',[['Отложить '+rub(x),()=>extraDep(x,'life','Экономия'),1]],1)}}
+ const bi=[ci,ci+1].find(i=>P[i]&&!P[i].prep&&eff(i).bal<=-500);if(bi!=null){const b=-eff(bi).bal;add('today payout'+bi,'bl'+P[bi].start+Math.round(b),'Выплата '+day(P[bi].start)+' не сходится','Планов больше, чем денег, на '+rub(b)+(b<=10000?'.':'. Это много, лучше поправить заранее.'),[['Исправить',()=>balAsk(bi),1]],1)}
+ const H=[];for(let i=ci-1;i>0&&H.length<3;i--)if(calc(i).n>=3)H.push(i);
+ if(H.length===3&&nx){const from=nx.start,e=eff(ci+1);for(const f of LIM){const sp=sum(H,i=>calc(i).s[f]),lim=e[f],per=sp/sum(H,i=>days(P[i].start,P[i].end)+1)*(days(P[ci+1].start,P[ci+1].end)+1),R=lim?per/lim:0,want=Math.round(per*(R<1?1.1:1)/500)*500,d=want-lim;if(!sp||!lim)continue;
+   if(R>1.1&&d>=500){const ds=f==='wants'?{wants:d,move:-d}:{[f]:d,wants:-d},dg={[f]:d,move:-d};add('today','pt'+f+from,CAT[f]+': лимит не выдерживает','Последние три выплаты уходит в среднем на '+Math.round((R-1)*100)+'% больше. Можно признать это в плане: '+rub(want)+' вместо '+rub(lim)+'.',[...(f!=='wants'&&e.wants>=d?[['За счёт хотелок',()=>commit(s=>addAdj(s,from,'all',ds,CAT[f]+': лимит по факту'),'Лимит изменён'),1]]:[]),['За счёт взноса. '+shift(s=>addAdj(s,from,'all',dg,'')),()=>commit(s=>addAdj(s,from,'all',dg,CAT[f]+': лимит по факту'),'Лимит изменён')]],1)}
+   else if(R<.8&&-d>=1000&&!S.deal.catch)add('today move','pt'+f+from,CAT[f]+': лимит с запасом','В последние три выплаты оставалось примерно '+Math.round((1-R)*100)+'%. Если откладывать по '+rub(-d)+' больше, срок сдвинется. '+shift(s=>addAdj(s,from,'all',{[f]:d,move:-d},''))+'.',[['Перевести в накопления',()=>commit(s=>addAdj(s,from,'all',{[f]:d,move:-d},CAT[f]+': лимит по факту'),'Лимит снижен, взнос увеличен'),1]],1)}}
+ const gap=planTo(ci)-saved()-(+S.deal.catch?.a||0);if(gap>=3000&&P[ci+6]){const x=Math.ceil(gap/600)*100;if([1,2,3,4,5,6].every(j=>eff(ci+j).wants>=x)){const fn=s=>{s.deal.catch={k:'catch',a:planTo(ci)-saved()};addAdj(s,P[ci+1].start,'all',{move:x,wants:-x},'Догоняю план',{to:P[ci+6].start})};
+  add('move','ct'+k0,'Отставание от плана '+rub(gap),'Можно догнать за шесть выплат: по '+rub(x)+' из хотелок. '+shift(fn)+'.',[['Догонять',()=>commit(fn,'Взносы увеличены на шесть выплат'),1]],1)}}
+ if(saved()>=G())add('move','gl'+goal().n+G(),'Цель собрана: '+rub(saved()),'Можно поднять сумму или поставить новую цель. Накопленное сохранится.',[['Поставить новую цель',goalAsk,1]],1);
+ const cp=cfg('bak'),nt=Object.keys(S.tx).length+Object.keys(S.ticks).length;if(nt>=8&&(!cp||days(cp,now)>=16))add('today','bk'+k0,cp?'Копии уже '+dn(days(cp,now)):'Сохраните первую копию','Записи есть только на этом телефоне. Копия спасёт их, если телефон потеряется или браузер очистит данные.',[['Сохранить копию',backup,1]],1);
+ return o}
+const planTo=ci=>sum(P.slice(0,ci+1).map((p,i)=>i),i=>i===ci&&!tick(i,'move')?0:eff(i).move);
+
+/* ───── Настройки ───── */
+function goalAsk(){const g=goal();ask('Цель',F('g1','Название',g.n,'maxlength="30"')+F('g2','Сколько накопить, ₽',g.a),()=>{const n=$('g1').value.trim(),a=num($('g2').value);if(!n)return'Нужно название';if(!(a>=1000))return'Сумма должна быть от 1 000 ₽';return commit(s=>{s.set.goal={n,a}},'Цель изменена, накопленное на месте')},{live:()=>{const a=num($('g2').value);return a>=1000?shift(s=>{s.set.goal={n:'x',a}}):''}})}
+function saveAsk(){const v=cfg('save'),ci=at(today()),i=P[ci].prep||tick(ci,'move')?ci+1:ci,from=P[i].start,R=()=>({...v,mode:$('s1').value,v:$('s1').value==='plan'?0:num($('s2').value),from});
+ const bad=r=>r.mode!=='plan'&&!(r.v>0&&(r.mode!=='pct'||r.v<=100));
+ ask('Сколько откладывать',SEL('s1','Правило',{plan:'Как в плане',fix:'Одна и та же сумма с каждой выплаты',pct:'Процент от зарплаты'},v.mode)+F('s2','',v.v||''),()=>{const r=R();if(bad(r))return r.mode==='pct'?'Нужен процент от 1 до 100':NEED;return commit(s=>{s.set.save=r},'Правило изменено с выплаты '+day(from))},
+ {live:()=>{const m=$('s1').value,r=R();$('l-s2').hidden=m==='plan';$('l-s2').firstElementChild.textContent=m==='pct'?'Процент':'Сумма, ₽';if(bad(r))return'';const q=sim(s=>{s.set.save=r}),a=when();return'Цель: '+whenT(a)+' → '+whenT(q.w)+'. Разница берётся из хотелок. Меньше всего останется в выплату '+day(q.min[0],1)+': '+rub(q.min[1])+(q.min[2]<=-500?', и не хватит ещё '+rub(-q.min[2]):'')+'.'}})}
+function wayAsk(){const v=cfg('save');ask('Как откладываю',SEL('w1','Откуда',{cash:'Снимаю и откладываю наличкой',acc:'Перевожу со счёта'},v.src)+SEL('w2','Где храню',PLC,v.pl)+SEL('w3','В чём',{EUR:'Евро',USD:'Доллары',RUB:'Рубли'},v.cur),()=>commit(s=>{s.set.save={...cfg('save'),src:$('w1').value,pl:$('w2').value,cur:$('w3').value}},'Сохранено, прошлые взносы не изменились'))}
+function rateAsk(){const r=cfg('rate');ask('Курс сейчас',F('c1','Евро, ₽',r.EUR||'')+F('c2','Доллар, ₽',r.USD||'')+'<p class="mut">Нужен только чтобы видеть, сколько накопления стоят сегодня. На прогресс цели не влияет.</p>',()=>{const g=i=>{const v=$(i).value.trim();return v?num(v):null},e=g('c1'),u=g('c2');if([e,u].some(x=>x!=null&&!(x>=20&&x<=1000)))return'Проверьте курс';return commit(s=>{s.set.rate={EUR:e,USD:u,d:today()}},'Курс сохранён')})}
+function payAsk(){const c=lastSched(),ci=at(today()),n0=c.days.length,row=j=>`<div class="two" id="pr${j}">${F('pd'+j,'Число',c.days[j]?.d??'','inputmode="numeric"')}${F('pa'+j,'На руки, ₽',c.days[j]?.a??'')}</div>`;
+ const R=()=>{const n=+$('pn').value,D=[];for(let j=0;j<n;j++){const d=num($('pd'+j).value),a=num($('pa'+j).value);if(!(d>=1&&d<=31&&d%1===0))return'Числа месяца от 1 до 31';if(!(a>=0))return'Укажите, сколько приходит '+d+'-го';if(D.some(x=>x.d===d))return'Числа не должны повторяться';D.push({d,a})}
+  if(!D.some(x=>x.a>0))return'Доход не может быть нулевым';const from=$('pf').value;if(!from||from<=today())return'Дата начала должна быть позже сегодняшней';if(from>=P[P.length-1].start)return'Дата дальше конца плана';return{from,days:D.sort((a,b)=>a.d-b.d),shift:$('ps').checked,sp:$('pw').value,t:Date.now()}};
+ const put=c=>s=>{s.set.pay=[...cfg('pay').filter(x=>x.from<c.from),c]};
+ ask('Зарплата',SEL('pn','Сколько раз в месяц',{1:'Один раз',2:'Два раза',3:'Три раза',4:'Четыре раза'},n0)+[0,1,2,3].map(row).join('')+`<label class="ck"><input type="checkbox" id="ps" ${c.shift!==false?'checked':''}><span>Если число выпало на выходной, приходит раньше</span></label>`+F('pf','С какой даты так будет',P[ci+1]?.start||plus(today(),1),DATE)+SEL('pw','Разницу в доходе направить',{goal:'В накопления',half:'Поровну: в накопления и на хотелки',wants:'На хотелки'},c.sp||'goal'),()=>{const r=R();return typeof r==='string'?r:commit(put(r),()=>'Зарплата изменена с '+day(r.from,1))},
+ {live:()=>{const n=+$('pn').value;for(let j=0;j<4;j++)$('pr'+j).hidden=j>=n;const r=R();$('l-pw').hidden=typeof r!=='string'&&!sameDays(r,c);if(typeof r==='string')return'';const q=sim(put(r));return'Цель: '+whenT(when())+' → '+whenT(q.w)+(sameDays(r,c)?'':'. Лимиты поделятся по дням, обязательные платежи перейдут в ближайшую выплату')+(q.gap&&q.gap[2]<=-500?'. В выплате '+day(q.gap[0],1)+' не хватит '+rub(-q.gap[2]):'')+'.'}})}
+function markAsk(j){const m=cfg('marks')[j];ask(m?'Изменить веху':'Новая веха',F('m1','Что оплатить',m?m.n:'','maxlength="40" placeholder="Билеты, документы, первый месяц аренды"')+F('m2','Сколько нужно накопить к этому моменту, ₽',m?m.a:''),()=>{const n=$('m1').value.trim(),a=num($('m2').value);if(!n)return'Нужно название';if(!(a>0))return NEED;return commit(s=>{const L=[...cfg('marks')];if(m)L[j]={n,a};else L.push({n,a});s.set.marks=L.sort((x,y)=>x.a-y.a)},m?'Веха изменена':'Веха добавлена')},{alt:m?['Удалить веху',()=>commit(s=>{s.set.marks=cfg('marks').filter((_,i)=>i!==j)},'Веха удалена')]:null})}
+function fxAsk(){const h=hold().RUB.n,v=cfg('save');if(h<=0)return toast('Рублей в накоплениях нет');ask('Обменять рубли',F('q1','Отдаю, ₽',Math.round(h))+curF({cur:v.cur==='RUB'?'EUR':v.cur},'Получаю'),()=>{const r=curV();if(typeof r==='string')return r;if(r.cur==='RUB')return'Выберите валюту';if(!r.fx)return'Введите, сколько получилось';if(r.a>h+.5)return'В накоплениях только '+rub(h);return commit(s=>{s.tx[nid()]={...r,c:'fx',d:today(),t:Date.now()}},'Обмен записан')},{live:curL})}
+function takeAsk(){const H=hold(),O={};for(const c of['EUR','USD','RUB'])if(H[c].n>.005)O[c]=({EUR:'Евро',USD:'Доллары',RUB:'Рубли'})[c]+', есть '+cash(H[c].n,c);if(!Object.keys(O).length)return toast('Накоплений пока нет');
+ ask('Взять из накоплений',SEL('q3','В чём',O,Object.keys(O)[0])+F('k1','Сколько','')+F('k2','На что','',TXT),()=>{const c=$('q3').value,x=num($('k1').value);if(!(x>0))return NEED;if(x>H[c].n+.005)return'Есть только '+cash(H[c].n,c);const a=c==='RUB'?x:Math.round(H[c].a/H[c].n*x*100)/100;return commit(s=>{s.tx[nid()]={c:'take',a,cur:c,...(c==='RUB'?{}:{fx:x}),n:$('k2').value.trim(),d:today(),t:Date.now()}},'Записано, прогноз пересчитан')},{ok:'Взять'})}
+$('sets').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;const[k,id]=b.dataset.s.split(':');if(k==='rm')return commit(s=>{if(id==='save')s.set.save={...cfg('save'),mode:'plan',v:0};else if(id.startsWith('pay'))s.set.pay=cfg('pay').filter(c=>'pay'+c.t!==id);else{delete s.adj[id];delete s.task[id]}},'Изменение убрано');({goal:goalAsk,pay:payAsk,save:saveAsk,way:wayAsk,rate:rateAsk,log:()=>location.hash='log'})[k]?.()};
+
+/* ───── Вызовы ───── */
+const QU={wants3:['Три дня без хотелок',3,'Ничего из категории «Хотелки» три дня подряд'],taxi7:['Неделя с одной поездкой меньше',7,()=>'На такси за неделю не больше '+rub(taxiW())],log7:['Неделя полных записей',7,'Каждый день запись или отметка «без трат»'],plus14:['1 000 ₽ сверх плана',14,'Отложить сверх плана за две недели']};
+const taxiW=()=>Math.max(0,Math.round(eff(Math.max(1,at(today()))).taxi/15*7/1500-1)*1500);
+function quest(){const q=S.quest;if(!q||!QU[q.id])return null;const n=QU[q.id][1],end=plus(q.from,n-1),now=today(),I=Object.values(S.tx).filter(t=>t.d>=q.from&&t.d<=end),dn_=clamp(days(q.from,now),0,n),over=now>end;let st='run',pr=dn_/n,tx='День '+Math.min(n,dn_+1)+' из '+n,sv=0;
+ if(q.id==='wants3'){const x=I.some(t=>t.c==='wants');st=x?'fail':over?'win':'run';sv=Math.round(eff(at(q.from)).wants/(days(P[at(q.from)].start,P[at(q.from)].end)+1)*3/100)*100}
+ if(q.id==='taxi7'){const x=sum(I,t=>t.c==='taxi'?t.a:0);st=x>q.lim?'fail':over?'win':'run';tx+=', такси '+rub(x)+' из '+rub(q.lim);sv=1500}
+ if(q.id==='log7'){const D=dayRun().D;let h=0,m=0;for(let i=0;i<n;i++){const k=plus(q.from,i);if(D.has(k))h++;else if(k<now)m++}st=m?'fail':h>=n?'win':'run';pr=h/n;tx='Записано '+h+' из '+n+' дней'}
+ if(q.id==='plus14'){const x=sum(I,t=>t.c==='move'?t.a:0);st=x>=1000?'win':over?'fail':'run';pr=Math.min(1,x/1000);tx=rub(x)+' из '+rub(1000)+', осталось '+dn(Math.max(0,n-dn_))}
+ return{st,pr,tx,sv,l:QU[q.id][0]}}
+$('quest').onclick=e=>{const b=e.target.closest('[data-q]');if(!b)return;const k=b.dataset.q,q=quest();
+ if(k==='stop')return commit(s=>{s.quest=null},'Вызов убран');
+ if(k==='win'){if(!commit(s=>{s.won.push({id:s.quest.id,d:today()});s.quest=null},'Вызов выполнен'))return;if(q.sv)extraDep(q.sv,'life','Вызов: '+q.l.toLowerCase());return}
+ commit(s=>{s.quest={id:k,from:today(),...(k==='taxi7'?{lim:taxiW()}:{})}},'Вызов начался сегодня')};
+
+/* ───── Экраны ───── */
+const TN={move:()=>to()[0].toUpperCase()+to().slice(1),engbuy:()=>'Пакет английского',inc:()=>'Доход',fx:()=>'Обмен',take:()=>'Взято из накоплений'},nm=t=>TN[t.c]?TN[t.c]():CAT[t.c];
+const amt=t=>(t.c==='inc'?'+':'')+rub(t.a)+(t.fx?`<br><span class="mut">${t.c==='fx'?'→ ':''}${cash(t.fx,t.cur)}</span>`:'');
+const rowTx=t=>`<button class="tx" data-tx="${esc(t.id)}"><span>${esc(nm(t))}${t.n?'<br><span class="mut">'+esc(t.n)+'</span>':''}</span><b style="text-align:right">${amt(t)}</b></button>`;
+const kv=(a,b,bad)=>`<div class="kv"><span>${a}</span><b class="${bad?'bad':''}">${b}</b></div>`,st=(k,l,s,v)=>`<button class="st" data-s="${k}"><span>${esc(l)}${s?`<small>${esc(s)}</small>`:''}</span><span>${v||'Изменить'}</span></button>`;
+function tab(){const h=location.hash.slice(1);return['payout','move','log','set'].includes(h)?h:'today'}
+function render(){if(!C)return;
+ const T=tab(),now=today(),ci=at(now),c=calc(ci),nx=P[ci+1],left=nx?Math.max(1,days(now,nx.start)):1;if(view==null||view>=P.length)view=ci;
+ for(const v of['today','payout','move','log','set'])$('v-'+v).hidden=v!==T;
+ document.querySelectorAll('#tabs a,#gear').forEach(a=>a.hash==='#'+T?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ $('tgoal').textContent=goal().n;$('save').disabled=mode==='wait';const total=saved(),pct=Math.min(100,total/G()*100);
  const head=(a,b,s)=>{$('cap').textContent=a;$('big').textContent=b;$('sub').textContent=s};
- if(T==='move')head('Накоплено на переезд',rub(sum),fc(sum,ci));
- else if(T==='payout'){const q=calc(view);head(view===ci?'На карте сейчас должно быть':'Придёт на руки',view===ci&&!q.p.prep?rub(q.card):q.p.prep?'0\u00a0₽':rub(q.p.income),q.p.prep?'Первая выплата по плану 30 декабря':view===ci?'Если меньше, какая-то трата не записана':'С '+day(q.p.start)+' по '+day(q.p.end))}
- else if(T==='log'){const a=Object.values(S.tx).filter(t=>t.c in CAT&&t.d.slice(0,7)===now.slice(0,7)).reduce((x,t)=>x+t.a,0);head('Потрачено за '+MN[dt(now).getMonth()],rub(a),'Без переводов на переезд и обязательных платежей')}
- else if(c.p.prep)head('До первой выплаты',pl(left,'день','дня','дней'),'30 декабря сразу переведите '+rub(eff(1).move)+' на переезд');
- else head('Осталось на жизнь',rub(c.total),pl(left,'день','дня','дней')+' до выплаты '+day(nx.start));
+ $('stairs').hidden=T!=='move';if(T==='move')$('stairs').innerHTML=stairs();
+ if(T==='move'){const e=when();head('Накоплено '+to(),rub(total),(e?total>=G()?'Цель собрана':'Из '+rub(G())+', прогноз: '+mon(e):'Из '+rub(G())+', с такими взносами срок не посчитать'))}
+ else if(T==='payout'){const q=calc(view),cur=view===ci;head(q.p.prep||!cur?'Придёт на руки':cfg('save').src==='cash'?'На карте и наличкой должно быть':'На карте сейчас должно быть',q.p.prep?'0\u00a0₽':cur?rub(onHand(view)):rub(q.p.income),q.p.prep?'Первая выплата '+day(P[1].start):cur?'Накопления сюда не входят. Если на деле меньше, какая-то трата не записана':'С '+day(q.p.start)+' по '+day(q.p.end))}
+ else if(T==='log'){const a=sum(Object.values(S.tx).filter(t=>t.c in CAT&&t.d.slice(0,7)===now.slice(0,7)),t=>t.a);head('Потрачено за '+MN[dt(now).getMonth()],rub(a),'Без взносов в накопления и обязательных платежей')}
+ else if(T==='set')head('Трекер бюджета','Настройки','Прошлые записи от изменений не меняются');
+ else if(c.p.prep)head('До первой выплаты',dn(left),day(nx.start)+' сразу отложите '+rub(eff(1).move)+' '+to());
+ else head('Осталось на жизнь',rub(c.total),dn(left)+' до выплаты '+day(nx?nx.start:c.p.end)+(c.total>0?', по '+rub(Math.floor(c.total/left/10)*10)+' в день':''));
+ /* советы */
+ if(T==='log'||T==='set')ADV=[];else{const w=T==='payout'?'payout'+view:T;ADV=advice().filter(a=>a.w.split(' ').includes(w)).slice(0,2);
+  document.querySelector(`.advs[data-w=${T}]`).innerHTML=ADV.map((a,i)=>`<div class="adv"><h3>${esc(a.t)}</h3><p>${esc(a.x)}</p><div class="bs">${a.b.map((b,j)=>`<button data-adv="${i}:${j}" class="${b[2]?'go':''}">${esc(b[0])}</button>`).join('')}${a.h?`<button class="hide" data-adv="${i}:h">Скрыть</button>`:''}</div></div>`).join('')}
  if(T==='today'){
   const el=Math.min(100,days(c.p.start,now)/(days(c.p.start,c.p.end)+1)*100);
-  $('envs').innerHTML=c.p.prep?'':'<h2>Сколько ещё можно</h2>'+['food','taxi','wants'].map(k=>{const lim=c.p[k],l=c.left[k],sp=k==='wants'?c.s.wants+c.steal:c.s[k],ov=sp>lim;
-   const tip=ov?'перерасход '+rub(sp-lim)+(k==='wants'?'. Деньги на переезд не трогайте':', забран из хотелок'):k==='taxi'?'хватит на '+pl(Math.floor(l/1500),'поездку','поездки','поездок')+' по 1 500 ₽':'по '+rub(Math.floor(l/left/10)*10)+' в день';
-   return`<div class="env"><div class="row"><span>${CAT[k]}</span><b class="${l<0?'bad':''}">${rub(l)}</b></div><div class="bar ${ov?'over':''}"><i style="width:${lim?Math.min(100,sp/lim*100):0}%"></i><u style="left:${el}%"></u></div><div class="mut">${rub(sp)} из ${rub(lim)}, ${tip}</div>${k==='wants'&&c.steal?`<div class="mut">Из них ${rub(c.steal)} ушло на перерасход и «Другое»</div>`:''}</div>`}).join('')+'<p class="mut" style="margin-top:8px">Чёрточка на полосе показывает, сколько времени прошло. Если синее правее неё, вы тратите быстрее плана.</p>';
-  const L=txs().slice(0,5);$('last').innerHTML=L.length?L.map(rowTx).join(''):'<p class="mut">Пока пусто. Введите сумму выше и выберите категорию.</p>'}
- if(T==='payout'){const q=calc(view),p=q.p;$('prev').disabled=view<=0;$('next').disabled=view>=P.length-1;
+  $('envs').innerHTML=c.p.prep?'':'<h2>Сколько ещё можно</h2>'+LIM.map(k=>{const lim=c.p[k],l=c.left[k],sp=k==='wants'?c.s.wants+c.steal:c.s[k],ov=sp>lim;
+   const tip=ov?'перерасход '+rub(sp-lim)+(k==='wants'?'. Накопления не трогайте':', забран из хотелок'):k==='taxi'?'хватит на '+pl(Math.floor(l/1500),'поездку','поездки','поездок')+' по 1 500 ₽':'по '+rub(Math.floor(l/left/10)*10)+' в день';
+   const why=[c.of+c.ot?'перерасход '+rub(c.of+c.ot):'',c.s.other?'«Другое» '+rub(c.s.other):'',c.life?'отложено '+rub(c.life):'',Math.abs(c.over)>=1?(c.over>0?'платежи дороже плана на ':'платежи дешевле плана на ')+rub(Math.abs(c.over)):'',c.short?'план не сходится на '+rub(c.short):''].filter(Boolean).join(', ');
+   return`<div class="env"><div class="row"><span>${CAT[k]}</span><b class="${l<0?'bad':''}">${rub(l)}</b></div><div class="bar ${ov?'over':''}"><i style="width:${lim?clamp(sp/lim*100,0,100):sp>0?100:0}%"></i><u style="left:${el}%"></u></div><div class="mut">${rub(sp)} из ${rub(lim)}, ${tip}</div>${k==='wants'&&why?`<div class="mut">Сюда же вошло: ${why}</div>`:''}</div>`}).join('')+'<p class="mut" style="margin-top:8px">Чёрточка на полосе показывает, сколько времени прошло. Если синее правее неё, вы тратите быстрее плана.</p>';
+  const L=txs().filter(t=>t.c in CAT||t.c==='inc').slice(0,5),R=dayRun(),has=R.D.has(now);$('last').innerHTML=(L.length?L.map(rowTx).join(''):'<p class="mut">Пока пусто. Введите сумму выше и выберите категорию.</p>')+(R.cur>1?`<p class="mut" style="margin-top:12px">Записи ${dn(R.cur)} подряд${has?'':'. Сегодняшний день ещё не отмечен'}</p>`:'')+(has?'':'<button id="zero" class="wide" style="margin-top:12px">Сегодня без трат</button>')}
+ if(T==='payout'){const q=calc(view),p=q.p;$('prev').disabled=view<=0;$('next').disabled=view>=P.length-1;$('edt').textContent=edT?'Готово':'Изменить';
   $('pname').innerHTML=`<b>${p.prep?'До первой выплаты':day(p.start,1)}</b><span class="mut">${view===ci?'сейчас':'до '+day(p.end)}</span>`;
-  const row=(id,l,a,sm,k)=>{const t=tick(view,id);return`<div class="task ${k?'key':''} ${t?'done':''}"><input type="checkbox" id="k-${id}" data-k="${id}" data-a="${a}" ${t?'checked':''}><label for="k-${id}">${esc(l)}${sm?`<small>${esc(sm)}</small>`:''}</label>${a||t&&t.a?`<button data-ed="${id}" data-a="${t?t.a:a}" aria-label="Изменить сумму: ${esc(l)}">${rub(t?t.a:a)}</button>`:''}</div>`};
-  $('tasks').innerHTML=(p.prep?'':row('move','Перевести на переезд',p.move,'Первым делом, в день выплаты',1))+p.tasks.map(t=>row(t[0],t[1],t[2],t[3])).join('')+(p.found?row('found','Найти со стороны '+p.by,p.found,'Если не нашлось, на столько меньше хотелок'):'');
-  $('limits').innerHTML=p.prep?'':`<h2>Лимиты до ${day(P[view+1]?P[view+1].start:p.end)}</h2>`+['food','taxi','wants'].map(k=>`<div class="kv"><span>${CAT[k]}</span><b>${rub(p[k])}</b></div>`).join('')+`<div class="kv"><span>Придёт на руки</span><b>${rub(p.income)}</b></div>`+(Math.abs(q.bal)>=500?`<p class="${q.bal<0?'bad':''}" style="padding:12px 0">${q.bal<0?'План не сходится: не хватает '+rub(-q.bal):'Свободно '+rub(q.bal)+', можно добавить к переезду'}</p>`:'')+(q.bal>=500?'<button class="go" id="allmove">Всё свободное на переезд</button>':'')+'<button id="edit" style="width:100%;margin-top:12px">Изменить доход и лимиты</button>'}
- if(T==='move'){$('pbar').style.width=pct+'%';$('pc').textContent=pct.toFixed(1).replace('.',',')+'%';
-  let plan=0;P.forEach((p,i)=>{if(p.start<=now)plan+=eff(i).move});const d=sum-plan,n=P.findIndex((p,i)=>i>=ci&&!p.prep&&!tick(i,'move')),pr=ci-1,lo=pr>0?Math.max(0,calc(pr).total):0;
-  $('rest').innerHTML=lo>=100&&!tick(pr,'left')?`<h2>С прошлой выплаты осталось ${rub(lo)}</h2><button class="go" id="sweep" data-a="${Math.round(lo)}">Записать на переезд</button>`:'';
-  $('facts').innerHTML=`<div class="kv"><span>По плану к сегодняшнему дню</span><b>${rub(plan)}</b></div><div class="kv"><span>${d<0?'Отставание':'Опережение'}</span><b class="${d<0?'bad':''}">${rub(Math.abs(d))}</b></div>`+(n>=0?`<div class="kv"><span>Следующий перевод, ${day(P[n].start)}</span><b>${rub(eff(n).move)}</b></div>`:'');
-  $('eng').innerHTML=`<div class="kv"><span>Отложено на пакет</span><b>${rub(fund())}</b></div><p class="mut" style="padding-top:6px">Пакет стоит 58 900 ₽ одним платежом.</p>`;$('sis').checked=!!S.plan.cfg?.sis;chart(sum,ci)}
- if(T==='log'){const f=$('flt').value,L=txs().filter(t=>f==='all'||t.c===f);let d='';$('log').innerHTML=L.length?L.slice(0,300).map(t=>(t.d!==d?(d=t.d,`<h2>${day(t.d)}</h2>`):'')+rowTx(t)).join(''):'<p class="mut" style="padding-top:20px">Здесь появятся ваши траты.</p>'}
+  const row=(id,l,a,sm,k)=>{const t=tick(view,id),v=t?t.a:a;return edT?(id==='found'?'':`<div class="task"><span class="lb">${esc(l)}${sm?`<small>${esc(sm)}</small>`:''}</span><button data-te="${esc(id)}" aria-label="Изменить: ${esc(l)}">${v?rub(v):'Изменить'}</button></div>`):`<div class="task ${k?'key':''} ${t?'done':''}"><input type="checkbox" id="k-${esc(id)}" data-k="${esc(id)}" data-a="${a}" ${t?'checked':''}><label for="k-${esc(id)}">${esc(l)}${t&&t.fx?`<small>${cash(t.fx,t.cur)}</small>`:sm?`<small>${esc(sm)}</small>`:''}</label>${v?`<button data-ed="${esc(id)}" data-a="${v}" aria-label="Изменить сумму: ${esc(l)}">${rub(v)}</button>`:''}</div>`},w=cfg('save');
+  $('tasks').innerHTML=(p.prep?'':row('move','Отложить '+to(),p.move,'Первым делом: '+(w.src==='cash'?'снять':'перевести')+(w.cur==='RUB'?'':w.cur==='EUR'?', обменять на евро':', обменять на доллары')+(w.pl==='safe'?', в сейф':w.pl==='bank'?', на накопительный счёт':''),1))+p.tasks.map(t=>row(t.id,t.l,t.a,t.s,t.g)).join('')+(p.found?row('found','Найти со стороны '+(p.by||''),p.found,'Если не нашлось, на столько меньше хотелок'):'')+(p.prep&&!p.tasks.length?'<p class="mut">Задач нет.</p>':'');
+  const ex=txs().filter(t=>t.c==='inc'&&inP(t.d,view));
+  $('limits').innerHTML=(view===ci&&!p.prep?'<button id="rec" class="wide" style="margin-top:8px">Сверить деньги</button>':'')+'<h2>Доход</h2>'+(p.prep?'':kv('Зарплата',rub(p.income)))+(p.carry?kv('Придержано с прошлой выплаты',rub(p.carry)):'')+(p.open?kv('Остаток с прошлой выплаты',rub(p.open)):'')+ex.map(rowTx).join('')+(p.res?kv('Не тратить: на следующую выплату',rub(p.res)):'')+(view===ci?'<button id="inc2" class="wide" style="margin-top:12px">Записать доход сверху</button>':'')
+   +(p.prep?'':`<h2>Лимиты до ${day(P[view+1]?P[view+1].start:p.end)}</h2>`+LIM.map(k=>kv(CAT[k],rub(p[k]))).join('')+(p.bal>=500?`<p style="padding:12px 0">Свободно ${rub(p.bal)}, можно отложить</p><button class="go" id="allmove">Отложить всё свободное</button>`:'')+'<button id="edit" class="wide" style="margin-top:12px">Изменить доход и лимиты</button>')+'<button id="topay" class="wide" style="margin-top:8px">Зарплата и даты выплат</button>'}
+ if(T==='move'){const pn=planTo(ci),d=total-pn,D=deps(),H=hold(),r=cfg('rate'),n=P.findIndex((p,i)=>i>=ci&&!p.prep&&!tick(i,'move')),run=payRun(),dr=dayRun(),o=future();
+  $('extra').textContent='Отложить сверх плана';
+  $('facts').innerHTML=(pct<100?kv('Осталось накопить',rub(G()-total))+kv('До ступени '+(lvl()+1)+' из 10',rub((lvl()+1)*G()/10-total)):'')+kv('Собрано',pct.toFixed(1).replace('.',',')+'%')+kv('По плану к сегодняшнему дню',rub(pn))+(Math.abs(d)>=1?kv(d<0?'Отставание':'Опережение',rub(Math.abs(d)),d<0):'')+(n>=0?kv('Следующий взнос, '+day(P[n].start),rub(eff(n).move)):'')+'<button class="wide" id="gedit" style="margin-top:12px">Изменить цель</button>';
+  const val=H.RUB.n+['EUR','USD'].reduce((x,k)=>x+(H[k].n>0?H[k].n*(r[k]||H[k].a/H[k].n):0),0),any=D.length>0;
+  $('hold').innerHTML=(any?['EUR','USD','RUB'].filter(k=>H[k].n>.005).map(k=>kv((k==='RUB'?'Рубли':k==='EUR'?'Евро':'Доллары')+(k!=='RUB'?`<br><span class="mut">в среднем по ${nf(Math.round(H[k].a/H[k].n*100)/100)} ₽</span>`:''),cash(H[k].n,k))).join('')+(['EUR','USD'].some(k=>H[k].n>0&&r[k])?kv('Сейчас это стоит'+`<br><span class="mut">по вашему курсу от ${day(r.d)}</span>`,rub(val)):''):`<p class="mut">Пока пусто. Первый взнос появится здесь: ${esc(PLC[cfg('save').pl].toLowerCase())}, ${({EUR:'евро',USD:'доллары',RUB:'рубли'})[cfg('save').cur]}.</p>`)+(any?`<div class="two" style="margin-top:12px"><button id="fx" ${H.RUB.n>0?'':'hidden'}>Обменять рубли</button><button id="take">Взять часть</button><button id="rate">Курс сейчас</button></div>`:'');
+  /* сценарии */
+  const done=[];for(let i=1;i<ci;i++)done.push(i);const last=done.slice(-4),got=sum(last,i=>sum(flow(),([k,a])=>k>=P[i].start&&k<=P[i].end?a:0));let real='';if(last.length>=2){const pd=days(P[last[0]].start,P[last[last.length-1]].end)+1,m=got/pd*30.44;if(m>0&&total<G()){const e=new Date();e.setDate(e.getDate()+Math.min(36500,Math.ceil((G()-total)/m*30.44)));real=mon(key(e))}else if(total<G())real='пока не видно'}
+  $('scen').innerHTML=pct>=100?'':kv('Если идти по плану',whenT(when()))+kv('Как выходит на деле'+(real?'':'<br><span class="mut">появится после двух выплат</span>'),real||'—');what();chart(total,ci,o);
+  $('marks').innerHTML=cfg('marks').length?cfg('marks').map((m,j)=>{const ok=total>=m.a,e=ok?null:o.find(x=>x[1]>=m.a);return`<button class="st" data-mk="${j}"><span>${esc(m.n)}<small>${ok?'Хватает':e?'Примерно к '+day(e[0],1):'Срок пока не виден'}</small></span><span>${rub(m.a)}</span></button>${ok?'':`<div class="bar sun"><i style="width:${clamp(total/m.a*100,0,100)}%"></i></div>`}`}).join(''):'<p class="mut">Добавьте то, что нужно оплатить по пути: билеты, документы, первый месяц аренды. Приложение покажет, к какой дате хватит денег.</p>';
+  const q=quest();$('quest').innerHTML=q?`<div class="adv" style="margin-top:0"><h3>${esc(q.l)}</h3><div class="bar sun" style="background:var(--bg);margin:0"><i style="width:${q.pr*100}%"></i></div><p>${q.st==='win'?'Получилось.'+(q.sv?' Сэкономленное, примерно '+rub(q.sv)+', можно отложить.':''):q.st==='fail'?'В этот раз не вышло. Можно начать заново.':q.tx}</p><div class="bs">${q.st==='win'?'<button class="go" data-q="win">'+(q.sv?'Засчитать и отложить':'Засчитать')+'</button>':q.st==='fail'?`<button class="go" data-q="${esc(S.quest.id)}">Начать заново</button>`:''}<button data-q="stop">${q.st==='run'?'Отказаться':'Выбрать другой'}</button></div></div>`:Object.entries(QU).filter(([k])=>k!=='taxi7'||!P[ci].prep&&taxiW()>0).map(([k,v])=>`<button class="st" data-q="${k}"><span>${v[0]}<small>${typeof v[2]==='function'?v[2]():v[2]}</small></span><span>Начать</span></button>`).join('');
+  $('streak').textContent=`Взносы подряд: ${pl(run.cur,'выплата','выплаты','выплат')}, лучший результат ${run.best}. Записи подряд: ${dn(dr.cur)}, лучший результат ${dr.best}.`;
+  $('badges').innerHTML=badges().map(b=>`<div class="${b[2]?'on':''}"><b aria-hidden="true">${b[0]}</b>${b[1]}</div>`).join('');
+  $('deps').innerHTML=D.length?D.slice(0,12).map(x=>`<button class="tx" ${x.tk?`data-dp="${esc(x.tk)}"`:`data-tx="${esc(x.id)}"`}><span>${day(x.d)}<br><span class="mut">${esc(x.n||'Сверх плана')}${x.src?', '+SRC[x.src].toLowerCase():''}${x.cur&&x.cur!=='RUB'&&!x.fx?'. Впишите, сколько получилось '+SG[x.cur]:''}</span></span><b style="text-align:right">${amt({...x,c:'move'})}</b></button>`).join(''):'<p class="mut">Первый взнос по плану '+(n>=0?day(P[n].start)+', '+rub(eff(n).move):'')+'.</p>';
+  $('eng').innerHTML=kv('Отложено на пакет',rub(fund()))+'<p class="mut" style="padding-top:6px">Пакет стоит 58 900 ₽ одним платежом.</p>';$('sis').checked=!!S.plan.cfg?.sis;$('sist').textContent='Освободившиеся деньги пойдут '+to()}
+ if(T==='log'){const f=$('flt').value,L=txs().filter(t=>f==='all'||t.c===f);let d='';$('log').innerHTML=L.length?L.slice(0,300).map(t=>(t.d!==d?(d=t.d,`<h2>${day(t.d)}</h2>`):'')+rowTx(t)).join(''):'<p class="mut" style="padding-top:20px">Здесь появятся ваши записи.</p>';$('bakd').textContent=cfg('bak')?'Последняя копия: '+day(cfg('bak'),1)+'.':'Копий ещё не было.'}
+ if(T==='set'){const g=goal(),v=cfg('save'),r=cfg('rate'),sc=lastSched(),D=d=>Object.entries(d).filter(([,x])=>x).map(([k,x])=>NMF[k]+' '+(x>0?'+':'')+rub(x)).join(', '),W=e=>e.sc==='one'?day(e.from,1):'с '+day(e.from,1)+(e.to?' по '+day(e.to,1):'')+(e.sc==='same'?', раз в месяц':'');
+  const ch=[...pays().map(c=>({t:c.t,id:'pay'+c.t,l:'Зарплата с '+day(c.from,1),s:c.days.map(d=>d.d+'-го '+rub(d.a)).join(', ')})),...(v.mode!=='plan'?[{t:1,id:'save',l:'Взнос: '+(v.mode==='fix'?rub(v.v)+' с выплаты':v.v+'% зарплаты'),s:'с '+day(v.from,1)}]:[]),...byT(S.adj).map(a=>({...a,l:a.why||'Правка',s:D(a.d)+'. '+W(a)})),...byT(S.task).map(e=>({...e,l:e.del?'Удалена задача':e.add?'Задача «'+e.l+'»':'Изменена задача'+(e.l?' «'+e.l+'»':''),s:(e.a!=null?rub(e.a)+'. ':'')+W(e)}))].sort((a,b)=>b.t-a.t);
+  $('sets').innerHTML='<h2>Главное</h2>'+st('goal','Цель: '+g.n,rub(g.a))+st('pay','Зарплата',sc.days.map(d=>d.d+'-го '+rub(d.a)).join(', '))+st('save','Сколько откладывать',v.mode==='plan'?'Как в плане':v.mode==='fix'?rub(v.v)+' с каждой выплаты':v.v+'% от зарплаты')+st('way','Как откладываю',[SRC[v.src],PLC[v.pl].toLowerCase(),({EUR:'евро',USD:'доллары',RUB:'рубли'})[v.cur]].join(', '))+st('rate','Курс сейчас',r.EUR||r.USD?['EUR','USD'].filter(k=>r[k]).map(k=>SG[k]+' '+nf(r[k])+' ₽').join(', ')+', от '+day(r.d):'Не указан')+st('log','Резервная копия',cfg('bak')?'Последняя '+day(cfg('bak'),1):'Ещё не сохраняли','Открыть')
+   +'<h2>Что изменено в плане</h2>'+(ch.length?ch.slice(0,60).map(x=>`<div class="st"><span>${esc(x.l)}<small>${esc(x.s)}</small></span><button data-s="rm:${esc(x.id)}">Убрать</button></div>`).join(''):'<p class="mut">Пока всё по исходному плану. Каждая правка появится здесь, и её можно будет убрать.</p>')+`<p class="mut" style="margin-top:28px">Версия ${VER}</p>`}
 }
-function future(sum,ci){const o=[];let n=sum;for(let i=ci;i<P.length;i++){if(P[i].prep)continue;if(!tick(i,'move'))n+=eff(i).move;o.push([P[i].start,n]);if(n>=1e6)break}return o}
-function fc(sum,ci){if(sum>=1e6)return'Цель достигнута';const o=future(sum,ci),e=o[o.length-1];return e&&e[1]>=1e6?'Миллион в таком темпе: '+MN[dt(e[0]).getMonth()]+' '+e[0].slice(0,4):'В таком темпе миллион позже 2029 года'}
-function chart(sum,ci){const s=$('chart'),w=s.clientWidth,h=190;if(!w)return;s.setAttribute('viewBox',`0 0 ${w} ${h}`);const o=future(sum,ci),a=dt('2026-12-22').getTime(),z=dt(o.length?o[o.length-1][0]:'2028-12-01').getTime(),X=k=>4+(dt(k)-a)/(z-a)*(w-14),Y=v=>h-26-v/1e6*(h-52);
- const done=[];let n=0;const ev=[];P.forEach((p,i)=>{const t=tick(i,'move');if(t)ev.push([t.d||p.start,t.a])});for(const t of Object.values(S.tx))if(t.c==='move')ev.push([t.d,t.a]);ev.sort((x,y)=>x[0].localeCompare(y[0]));for(const[k,v]of ev){n+=v;done.push([k,n])}
- const now=today(),ln=L=>L.map(([k,v])=>X(k).toFixed(1)+','+Y(Math.min(v,1e6)).toFixed(1)).join(' '),st=['2026-12-22',0],cur=[now<st[0]?st[0]:now,sum];
- s.innerHTML=`<line x1="0" x2="${w}" y1="${Y(1e6)}" y2="${Y(1e6)}" stroke="var(--line)"/><line x1="0" x2="${w}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)"/><text x="4" y="${Y(1e6)-7}">1 000 000 ₽</text><polyline points="${ln([cur,...o])}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="4 5"/><polyline points="${ln([st,...done,cur])}" fill="none" stroke="var(--link)" stroke-width="4" stroke-linejoin="round"/><circle cx="${X(cur[0])}" cy="${Y(Math.min(sum,1e6))}" r="6" fill="var(--sun)" stroke="var(--ink)" stroke-width="2"/><text x="4" y="${h-6}">сейчас</text><text x="${w-4}" y="${h-6}" text-anchor="end">${o.length?MN[new Date(z).getMonth()]+' '+new Date(z).getFullYear():''}</text>`}
-/* Действия */
+const what=()=>{const v=+$('wi').value,a=when(),b=when(v);$('wt').innerHTML=saved()>=G()?'':`Ещё по <b>${rub(v)}</b> в месяц: <b>${whenT(b)}</b>${a&&b&&v?', быстрее на '+pl(Math.max(0,Math.round(days(b,a)/30.44)),'месяц','месяца','месяцев'):''}`};
+$('wi').oninput=what;
+function chart(total,ci,o){const s=$('chart'),w=s.clientWidth,h=190,g=G();if(!w)return;s.setAttribute('viewBox',`0 0 ${w} ${h}`);const s0=P[0].start,z0=o.length?o[o.length-1][0]:plus(today(),365),a=dt(s0).getTime(),z=dt(z0).getTime(),X=k=>4+(dt(k)-a)/Math.max(1,z-a)*(w-14),Y=v=>h-26-clamp(v,0,g)/g*(h-52);
+ const done=[];let n=0;for(const[k,v]of flow()){n+=v;done.push([k<s0?s0:k,n])}
+ const now=today(),ln=L=>L.map(([k,v])=>X(k).toFixed(1)+','+Y(v).toFixed(1)).join(' '),cur=[now<s0?s0:now,total];
+ s.innerHTML=`<line x1="0" x2="${w}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--line)"/><line x1="0" x2="${w}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)"/><text x="4" y="${Y(g)-7}">${rub(g)}</text><polyline points="${ln([cur,...o])}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="4 5"/><polyline points="${ln([[s0,0],...done,cur])}" fill="none" stroke="var(--link)" stroke-width="4" stroke-linejoin="round"/><circle cx="${X(cur[0])}" cy="${Y(total)}" r="6" fill="var(--sun)" stroke="var(--ink)" stroke-width="2"/><text x="4" y="${h-6}">${mon(s0)}</text><text x="${w-4}" y="${h-6}" text-anchor="end">${mon(z0)}</text>`}
+
+/* ───── Действия ───── */
 $('cats').innerHTML=Object.entries(CAT).map(([k,v])=>`<button type="button" data-c="${k}">${v}</button>`).join('');
 const pick=k=>{cat=k;document.querySelectorAll('#cats button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===k))};pick('food');
 $('cats').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.c)};
-$('flt').innerHTML='<option value="all">Все записи</option>'+Object.entries({...CAT,move:'На переезд',engbuy:'Английский'}).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('flt').onchange=()=>render();
-async function spend(a,c,n,msg){const id=nid();if(await put('tx',id,{a,c,n:n||'',d:today(),t:Date.now()})){toast(msg||'Записано: '+(CAT[c]||'')+', '+rub(a),()=>put('tx',id,null));return true}return false}
-$('add').onsubmit=async e=>{e.preventDefault();const a=num($('amt').value);if(!(a>0)){toast('Введите сумму больше нуля');$('amt').focus();return}$('save').disabled=true;if(await spend(a,cat,$('note').value.trim())){$('amt').value='';$('note').value='';$('amt').blur()}$('save').disabled=false};
-$('ride').onclick=()=>spend(1500,'taxi','На работу или домой');
-$('prev').onclick=()=>{view--;render()};$('next').onclick=()=>{view++;render()};
-$('tasks').onchange=async e=>{const k=e.target.dataset.k;if(!k)return;const on=e.target.checked,id=P[view].start+'_'+k;if(!await put('ticks',id,on?{a:+e.target.dataset.a,d:today()}:null))render();else if(on&&k==='move')toast('Готово, '+rub(+e.target.dataset.a)+' на переезд')};
-$('tasks').onclick=e=>{const b=e.target.closest('[data-ed]');if(!b)return;const k=b.dataset.ed,i=view;ask('Сколько на самом деле',F('x1','Сумма, ₽',b.dataset.a)+'<p class="mut">Пункт отметится выполненным.</p>',()=>{const a=num($('x1').value);return a>=0?put('ticks',P[i].start+'_'+k,{a,d:today()}):'Введите сумму'})};
-$('limits').onclick=async e=>{const i=view,q=calc(i),p=q.p,k=P[i].start;
- if(e.target.id==='allmove'){const old=S.plan[k];if(await put('plan',k,{...old,move:p.move+Math.round(q.bal)}))toast('Перевод на переезд увеличен',()=>put('plan',k,old||null))}
- if(e.target.id==='edit')ask('Выплата '+day(k),F('e1','Придёт на руки, ₽',p.income)+F('e2','На переезд',p.move)+F('e3','Еда',p.food)+F('e4','Такси',p.taxi)+F('e5','Хотелки',p.wants)+'<label class="ck"><input type="checkbox" id="e6"><span>Так же и в следующие выплаты</span></label>',()=>{const v=['e1','e2','e3','e4','e5'].map(x=>num($(x).value));if(v.some(x=>!(x>=0)))return'Проверьте суммы: нужны числа от нуля';return put('plan',k,{income:v[0],move:v[1],food:v[2],taxi:v[3],wants:v[4],onward:$('e6').checked})},S.plan[k]?['Вернуть как в плане',()=>put('plan',k,null)]:null)};
-$('rest').onclick=async e=>{if(e.target.id!=='sweep')return;const pr=at(today())-1;if(await spend(+e.target.dataset.a,'move','Остаток с прошлой выплаты','Записано на переезд'))put('ticks',P[pr].start+'_left',{a:0,d:today()})};
-$('extra').onclick=()=>ask('На переезд сверх плана',F('x1','Сумма, ₽','')+F('x2','Откуда деньги','','maxlength="80" placeholder="Продал, подарили, премия"'),()=>{const a=num($('x1').value);return a>0?spend(a,'move',$('x2').value.trim(),'Записано на переезд: '+rub(a)):'Введите сумму больше нуля'});
-$('buy').onclick=()=>ask('Оплата пакета из отложенного',F('x1','Сумма, ₽',58900),()=>{const a=num($('x1').value);return a>0?spend(a,'engbuy','','Оплата пакета записана'):'Введите сумму больше нуля'});
-$('sis').onchange=async e=>{const v=e.target.checked;if(await put('plan','cfg',{sis:v}))toast(v?'План переключён: английский платит сестра':'План переключён: английский платите вы');else render()};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-tx]');if(!b)return;const id=b.dataset.tx,t=S.tx[id];if(!t)return;const o=t.c in CAT;
- ask('Изменить запись',F('x1','Сумма, ₽',t.a)+(o?`<label>Категория<select id="x2">${Object.entries(CAT).map(([k,v])=>`<option value="${k}" ${k===t.c?'selected':''}>${v}</option>`).join('')}</select></label>`:'')+F('x3','Дата',t.d,'type="date"')+F('x4','Заметка',t.n,'maxlength="80"'),()=>{const a=num($('x1').value),d=$('x3').value;if(!(a>0)||!d)return'Нужны сумма и дата';return put('tx',id,{...t,a,c:o?$('x2').value:t.c,d,n:$('x4').value.trim()})},['Удалить запись',async()=>{const r=await put('tx',id,null);if(r)toast('Удалено',()=>put('tx',id,t));return r}])});
-$('copy').onclick=async()=>{const s='Дата;Категория;Сумма;Заметка\n'+txs().map(t=>[t.d,t.c==='move'?'На переезд':t.c==='engbuy'?'Английский':CAT[t.c],String(t.a).replace('.',','),(t.n||'').replace(/[;\n]/g,' ')].join(';')).join('\n');try{await navigator.clipboard.writeText(s);toast('Скопировано, можно вставить в таблицу')}catch{toast('Не удалось скопировать')}};
-addEventListener('hashchange',()=>{if(!C)return;view=at(today());scrollTo(0,0);render()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&C)render()});
-const ro=new ResizeObserver(()=>{if(C&&tab()==='move')chart(saved(),at(today()))});ro.observe($('chart'));
-/* Файлы */
-const okPlan=o=>o&&['base','sis'].every(k=>Array.isArray(o[k])&&o[k].length>1&&o[k].every(p=>/^\d{4}-\d\d-\d\d$/.test(p.start)&&/^\d{4}-\d\d-\d\d$/.test(p.end)&&['income','move','food','taxi','wants','found'].every(f=>isFinite(p[f]))&&Array.isArray(p.tasks)&&p.tasks.every(t=>/^[a-z]+$/.test(t[0])&&isFinite(t[2]))));
-const okState=o=>o&&['tx','ticks','plan'].every(k=>o[k]&&typeof o[k]==='object')&&Object.values(o.tx).every(t=>t.a>0&&['food','taxi','wants','other','move','engbuy'].includes(t.c)&&/^\d{4}-\d\d-\d\d$/.test(t.d));
+$('flt').innerHTML='<option value="all">Все записи</option>'+Object.entries({...CAT,inc:'Доход',move:'В накопления',fx:'Обмен',take:'Взято из накоплений',engbuy:'Английский'}).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('flt').onchange=()=>render();
+const spend=(a,c,n)=>commit(s=>{s.tx[nid()]={a,c,n:n||'',d:today(),t:Date.now()}},()=>{const q=calc(at(today()));if(!(c in CAT))return'Записано: '+rub(a);let t='Записано: '+CAT[c]+', '+rub(a);if(q.p.prep)return t;const o=c==='food'?q.of:c==='taxi'?q.ot:0;return t+(q.total<0?'. Перерасход '+rub(-q.total):o?'. Лимит превышен на '+rub(o)+', взято из хотелок':'. Осталось '+rub(c==='other'?q.left.wants:q.left[c]))});
+$('add').onsubmit=e=>{e.preventDefault();const a=num($('amt').value);if(!(a>0)){toast('Введите сумму больше нуля');$('amt').focus();return}if(spend(a,cat,$('note').value.trim())){$('amt').value='';$('note').value='';$('amt').blur()}};
+$('ride').onclick=()=>spend(1500,'taxi','На работу или домой');$('inc').onclick=()=>incAsk();
+$('last').onclick=e=>{if(e.target.id==='zero')commit(s=>{s.days[today()]=1},'День отмечен: без трат')};
+$('prev').onclick=()=>{view--;edT=false;render()};$('next').onclick=()=>{view++;edT=false;render()};$('edt').onclick=()=>{edT=!edT;render()};$('tadd').onclick=()=>taskAsk(view);
+document.querySelectorAll('.advs').forEach(b=>b.onclick=e=>{const x=e.target.closest('[data-adv]');if(!x)return;const[i,j]=x.dataset.adv.split(':'),a=ADV[i];if(!a)return;if(j==='h')commit(s=>{s.hide[a.k]=today()},'Совет скрыт');else a.b[j][1]()});
+const gTask=(i,id)=>id==='move'||eff(i).tasks.find(t=>t.id===id)?.g;
+$('tasks').onchange=e=>{const k=e.target.dataset.k;if(!k)return;const on=e.target.checked,a=+e.target.dataset.a,i=view;if(on&&gTask(i,k)&&a>0)return tickDep(i,k,a);commit(s=>{const id=P[i].start+'_'+k;if(on)s.ticks[id]={a,d:today()};else delete s.ticks[id]},gTask(i,k)?'Отметка снята':'')};
+$('tasks').onclick=e=>{const t=e.target.closest('[data-te]');if(t){const id=t.dataset.te;if(id==='move')return planAsk(view);if(gTask(view,id))return txAsk(id.slice(1));return taskAsk(view,id)}
+ const b=e.target.closest('[data-ed]');if(!b)return;const k=b.dataset.ed,i=view;if(gTask(i,k))return tickDep(i,k,+b.dataset.a);
+ ask('Сколько на самом деле',F('x1','Сумма, ₽',b.dataset.a)+'<p class="mut">Пункт отметится выполненным. Разница с планом учтётся в хотелках.</p>',()=>{const a=num($('x1').value);return a>=0?commit(s=>{s.ticks[P[i].start+'_'+k]={a,d:today()}},'Записано'):'Введите сумму'})};
+$('limits').onclick=e=>{const i=view,p=eff(i),id=e.target.id;if(id==='rec')recAsk(i);if(id==='inc2')incAsk();if(id==='topay')payAsk();if(id==='edit')planAsk(i);
+ if(id==='allmove'){const x=Math.round(p.bal);if(tick(i,'move'))extraDep(x,'free','Свободное с выплаты');else commit(s=>addAdj(s,P[i].start,'one',{move:x},'Всё свободное отложить'),'Взнос увеличен')}};
+$('extra').onclick=()=>depAsk('Отложить '+to(),0,r=>commit(s=>{s.tx[nid()]={...r,c:'move',d:today(),t:Date.now()}},depMsg),{from:'out',note:''});
+$('facts').onclick=e=>{if(e.target.id==='gedit')goalAsk()};$('hold').onclick=e=>({fx:fxAsk,take:takeAsk,rate:rateAsk})[e.target.id]?.();
+$('madd').onclick=()=>markAsk();$('marks').onclick=e=>{const b=e.target.closest('[data-mk]');if(b)markAsk(+b.dataset.mk)};
+$('deps').onclick=e=>{const b=e.target.closest('[data-dp]');if(!b)return;const k=b.dataset.dp,x=S.ticks[k];if(x)depAsk('Взнос '+day(x.d||k.slice(0,10)),x.a,r=>commit(s=>{s.ticks[k]={...x,fx:undefined,...r}},'Взнос изменён'),{v:x,date:x.d||k.slice(0,10),ok:'Сохранить',alt:['Удалить взнос',()=>commit(s=>{delete s.ticks[k]},'Взнос удалён')]})};
+$('buy').onclick=()=>ask('Оплата пакета из отложенного',F('x1','Сумма, ₽',58900),()=>{const a=num($('x1').value);return a>0?commit(s=>{s.tx[nid()]={a,c:'engbuy',n:'',d:today(),t:Date.now()}},'Оплата пакета записана'):NEED});
+$('sis').onchange=e=>{const v=e.target.checked;commit(s=>{s.plan.cfg={sis:v}},v?'План переключён: английский платит сестра':'План переключён: английский платите вы')};
+/* Правка любой записи */
+function txAsk(id){const t=S.tx[id];if(!t)return;const del=['Удалить запись',()=>commit(s=>{delete s.tx[id]},'Удалено')],o=t.c in CAT;
+ if(t.c==='move')return depAsk('Изменить взнос',t.a,r=>commit(s=>{s.tx[id]={...t,fx:undefined,...r}},'Взнос изменён'),{v:t,from:t.from==='life'||t.from==='out'||!t.from?t.from||'out':null,note:t.n||'',date:t.d,alt:del,ok:'Сохранить'});
+ const V=t.fx!=null;ask('Изменить запись',F('x1','Сумма, ₽',t.a)+(V?F('x5','Сумма, '+SG[t.cur],t.fx):'')+(o?SEL('x2','Категория',CAT,t.c):'')+(t.c==='inc'?SEL('x6','Куда направить',{goal:'Всё в накопления',half:'Половину в накопления',wants:'На жизнь',found:'Закрыть «найти со стороны»'},t.to):'')+F('x3','Дата',t.d,DATE)+F('x4','Заметка',t.n,TXT),()=>{const a=num($('x1').value),d=$('x3').value,x=V?num($('x5').value):0;if(!(a>0)||!d||V&&!(x>0))return'Нужны сумма и дата';return commit(s=>{s.tx[id]={...t,a,c:o?$('x2').value:t.c,d,n:$('x4').value.trim(),...(V?{fx:x}:{}),...(t.c==='inc'?{to:$('x6').value}:{})}},'Изменено')},{alt:del})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tx]');if(b)txAsk(b.dataset.tx)});
+$('copy').onclick=async()=>{const s='Дата;Категория;Сумма;Валюта;Заметка\n'+[...txs(),...deps().filter(x=>x.tk).map(x=>({...x,c:'move'}))].sort((a,b)=>b.d.localeCompare(a.d)).map(t=>[t.d,nm(t),String(t.a).replace('.',','),t.fx?cash(t.fx,t.cur):'',(t.n||'').replace(/[;\n]/g,' ')].join(';')).join('\n');try{await navigator.clipboard.writeText(s);toast('Скопировано, можно вставить в таблицу')}catch{toast('Не удалось скопировать')}};
+addEventListener('hashchange',()=>{if(!C)return;view=at(today());edT=false;scrollTo(0,0);render()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&C&&!$('dlg').open){memo.clear();render()}});
+let cw=0;new ResizeObserver(()=>{const w=$('chart').clientWidth;if(C&&w!==cw&&tab()==='move'){cw=w;chart(saved(),at(today()),future())}}).observe($('chart'));
+
+/* ───── Файлы ───── */
 $('pick').onclick=$('res').onclick=()=>$('file').click();
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const bad=t=>{$('herr').textContent=t;toast(t)};let o;try{o=JSON.parse(await f.text())}catch{return bad('Это не файл плана и не копия')}
- const pl2=o.kind==='budget-backup'?o.planFile:o;if(!okPlan(pl2)||(o.kind==='budget-backup'&&!okState(o.state)))return bad('Файл повреждён или не подходит');
- const go=()=>{try{localStorage.setItem('budget-plan',JSON.stringify(pl2))}catch{return bad('Телефон не даёт сохранить план')}C=pl2;if(o.kind==='budget-backup'){S={tx:o.state.tx,ticks:o.state.ticks,plan:o.state.plan};local()}view=null;boot();toast(o.kind==='budget-backup'?'Копия восстановлена':'План загружен')};
- if(o.kind==='budget-backup'&&Object.keys(S.tx).length)ask('Заменить записи копией?','<p>Сейчас на телефоне '+pl(Object.keys(S.tx).length,'запись','записи','записей')+'. Они заменятся записями из файла.</p>',go);else go()};
-$('bak').onclick=async()=>{const f=new File([JSON.stringify({kind:'budget-backup',v:1,at:new Date().toISOString(),planFile:C,state:S})],'budget-'+today()+'.json',{type:'application/json'});
- if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
- const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
-/* Запуск */
-function boot(){const no=!C;$('hello').hidden=!no;document.querySelector('main').hidden=no;$('tabs').hidden=no;if(no){$('big').textContent='Бюджет';$('sub').textContent='Записи хранятся только на этом телефоне';return}mode='local';build(!!S.plan.cfg?.sis);render()}
-try{const c=JSON.parse(localStorage.getItem('budget-plan')),o=JSON.parse(localStorage.getItem('budget-v1'));if(okPlan(c))C=c;if(okState(o))S=o}catch{}
-boot();navigator.storage?.persist?.();if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{});
+ const bk=o?.kind==='budget-backup',pn=bk?o.planFile:o;if(!okPlan(pn)||(bk&&!okState(o.state)))return bad('Файл повреждён или не подходит');
+ const go=()=>{const old=S;if(bk)S=norm(o.state);if(bk&&!local()){S=old;return bad('Телефон не даёт место для записи')}try{localStorage.setItem('budget-plan',JSON.stringify(trim(pn)))}catch{S=old;local();return bad('Телефон не даёт сохранить план')}C=pn;view=null;$('herr').textContent='';boot();toast(bk?'Копия восстановлена':'План загружен')},n=Object.keys(S.tx).length+Object.keys(S.ticks).length;
+ if(bk&&n)ask('Заменить записи копией?','<p>Сейчас на телефоне '+pl(n,'запись и отметка','записи и отметки','записей и отметок')+'. '+(o.at?'Копия от '+day(key(new Date(o.at)),1)+' их заменит.':'Копия их заменит.')+'</p>',()=>{go()},{ok:'Заменить'});else go()};
+async function backup(){const f=new File([JSON.stringify({kind:'budget-backup',v:2,at:new Date().toISOString(),planFile:C,state:S})],'budget-'+today()+'.json',{type:'application/json'}),ok=()=>commit(s=>{s.set.bak=today()},'Копия сохранена');
+ if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});ok();return}catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);ok()}
+$('bak').onclick=backup;
+
+/* ───── Запуск ───── */
+function boot(){const no=!C;$('hello').hidden=!no;document.querySelector('main').hidden=no;$('tabs').hidden=no;$('gear').hidden=no;if(no){$('big').textContent='Бюджет';$('sub').textContent='Записи хранятся только на этом телефоне';return}mode='local';build();render()}
+try{const c=JSON.parse(localStorage.getItem('budget-plan'));if(okPlan(c))C=trim(c)}catch{}
+try{const o=JSON.parse(localStorage.getItem('budget-v1'));if(okState(o))S=norm(o)}catch{}
+boot();navigator.storage?.persist?.();if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script></body></html>
