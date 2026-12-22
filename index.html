@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Трекер бюджета</title>
+<meta name="robots" content="noindex">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-title" content="Бюджет">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<meta name="theme-color" content="#1d3fe0"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1024);--ink:light-dark(#10183a,#eef1ff);--mut:light-dark(#5a628a,#a3abd2);--line:light-dark(#dfe3f3,#29305a);--field:light-dark(#f1f3fc,#181e3f);--blue:light-dark(#1d3fe0,#2445d8);--link:light-dark(#1d3fe0,#a3b4ff);--sun:#ffd43b;--bad:light-dark(#c81e3a,#ff8a9a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{height:100%}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow-x:clip;padding-bottom:88px}
+h1,h2,p{margin:0}h2{font-size:20px;line-height:1.2;font-weight:800;margin:28px 0 10px}
+.in{max-width:620px;margin:0 auto;padding-inline:16px}.mut{color:var(--mut);font-size:14px}.bad{color:var(--bad)}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;border-radius:12px;padding:8px 14px;background:var(--field);font-weight:600}
+input,select{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--bg);font-size:16px}
+input[type=checkbox]{width:26px;height:26px;min-height:0;flex:none;margin:0;accent-color:var(--blue)}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.go{background:var(--sun);color:#10183a;font-weight:800;width:100%;min-height:52px;font-size:17px}.go:disabled{opacity:.5}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--blue);color:#fff;padding:calc(20px + env(safe-area-inset-top,0px)) 0 24px}header h1{font-size:16px;font-weight:600}
+#big{font-size:clamp(44px,14vw,64px);line-height:1.05;font-weight:800;letter-spacing:-.03em;margin:4px 0 6px;white-space:nowrap}
+#sub{font-size:15px;color:#e3e8ff}#net{background:var(--sun);color:#10183a;font-size:14px;padding:8px 0}
+</style>
+<div id="net" role="status" hidden><div class="in"></div></div>
+<header><div class="in"><h1 id="cap">Трекер бюджета</h1><div id="big">…</div><p id="sub">Загружаю записи</p></div></header>
+<input type="file" id="file" accept=".json,application/json" hidden aria-label="Файл плана или копии">
+<section id="hello" class="in" hidden style="padding-top:20px"><h2 style="margin-top:0">Загрузите план</h2><p style="margin-bottom:14px">Выберите файл plan.json. Он останется на этом телефоне и никуда не отправится.</p><button class="go" id="pick">Выбрать файл</button><p class="bad" id="herr" style="margin-top:10px"></p></section>
+<main class="in">
+<section id="v-today">
+<style>
+#add{display:grid;gap:10px;margin-top:18px}#amt{font-size:30px;font-weight:800;min-height:64px}
+.cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.cats button{padding:8px 2px;font-size:15px}.cats [aria-pressed=true]{background:var(--blue);color:#fff}
+.env{padding:14px 0;border-bottom:1px solid var(--line)}.row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}.row b{font-size:22px;font-weight:800;white-space:nowrap}
+.bar{position:relative;height:10px;border-radius:5px;background:var(--field);margin:8px 0 6px}.bar i{display:block;height:100%;border-radius:5px;background:var(--blue)}.bar.over i{background:var(--bad)}.bar u{position:absolute;top:-3px;width:2px;height:16px;background:var(--ink)}
+.tx{display:flex;width:100%;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:10px 0;font-weight:400}.tx span:first-child{overflow-wrap:anywhere}.tx b{white-space:nowrap}
+</style>
+<form id="add" autocomplete="off">
+<label for="amt" class="mut">Сколько потратили, ₽</label>
+<input id="amt" inputmode="decimal" placeholder="0">
+<div class="cats" id="cats" role="group" aria-label="Категория"></div>
+<input id="note" placeholder="Заметка, если нужна" aria-label="Заметка" maxlength="80">
+<button class="go" id="save" disabled>Записать трату</button>
+<button type="button" id="ride">Такси на работу, 1 500 ₽</button>
+</form>
+<div id="envs"></div><h2>Последние траты</h2><div id="last"></div>
+</section>
+<section id="v-payout" hidden>
+<style>
+.nav{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;text-align:center;margin-top:16px}.nav b{display:block;font-size:19px}
+.task{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.task label{flex:1;cursor:pointer}.task small{display:block;color:var(--mut);font-size:14px}.task button{white-space:nowrap}.task.key{background:var(--sun);color:#10183a;border:0;border-radius:14px;padding:12px;font-weight:800;margin-bottom:6px}.task.key small{color:#3b4066;font-weight:500}.task.key button{background:#fff;color:#10183a}.task.done label{text-decoration:line-through;text-decoration-thickness:1px}.task.done small{text-decoration:none}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}.kv b{white-space:nowrap}
+</style>
+<div class="nav"><button id="prev" aria-label="Предыдущая выплата">‹</button><div id="pname"></div><button id="next" aria-label="Следующая выплата">›</button></div>
+<h2>Сделать с этой выплаты</h2><div id="tasks"></div>
+<div id="limits"></div>
+</section>
+<section id="v-move" hidden>
+<style>
+#chart{width:100%;height:190px;display:block;margin-top:14px}#chart text{font:13px -apple-system,sans-serif;fill:var(--mut)}
+.prog{height:16px;border-radius:8px;background:var(--field);margin:20px 0 6px;overflow:hidden}.prog i{display:block;height:100%;background:var(--sun)}
+.sw{display:flex;gap:12px;align-items:center;padding:14px 0}
+</style>
+<div class="prog"><i id="pbar"></i></div><div class="row mut"><span id="pc"></span><span>цель 1 000 000 ₽</span></div>
+<div id="rest"></div>
+<svg id="chart" role="img" aria-label="Накопления: план и факт"></svg>
+<div id="facts"></div>
+<button class="go" id="extra" style="margin-top:16px">Добавить на переезд сверх плана</button>
+<h2>Английский</h2><div id="eng"></div>
+<label class="sw"><input type="checkbox" id="sis"><span>Февральский пакет оплачивает сестра<br><span class="mut">Освободившиеся деньги уйдут на переезд</span></span></label>
+<button id="buy">Записать оплату следующего пакета</button>
+</section>
+<section id="v-log" hidden>
+<div class="row" style="align-items:center;margin-top:16px"><select id="flt" aria-label="Показать категорию"></select><button id="copy" style="flex:none">Скопировать</button></div>
+<div id="log"></div>
+<h2>Резервная копия</h2><p class="mut" style="margin-bottom:10px">Записи есть только на этом телефоне. Сохраняйте копию в «Файлы» после каждой выплаты.</p>
+<div style="display:grid;gap:8px"><button id="bak">Сохранить копию</button><button id="res">Восстановить из копии или загрузить план</button></div>
+</section>
+</main>
+<style>
+#tabs{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:6px 8px max(6px,env(safe-area-inset-bottom,0px));z-index:5}#tabs div{max-width:620px;margin:auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+#tabs a{display:grid;place-items:center;min-height:48px;border-radius:12px;color:var(--mut);text-decoration:none;font-weight:600;font-size:15px}#tabs a[aria-current]{background:var(--blue);color:#fff}
+#toast{position:fixed;left:16px;right:16px;bottom:84px;max-width:588px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:12px;z-index:6}#toast button{background:none;color:inherit;text-decoration:underline}
+dialog{border:0;border-radius:20px;padding:20px 16px;width:min(420px,calc(100vw - 24px));background:var(--bg);color:var(--ink);max-height:88vh;overflow:auto}dialog::backdrop{background:#060a1ecc}dialog h2{margin:0 0 12px}dialog form{display:grid;gap:10px}dialog label{display:grid;gap:4px;font-size:14px;color:var(--mut)}dialog label input,dialog label select{color:var(--ink)}dialog .ck{display:flex;align-items:center;gap:10px;color:var(--ink);font-size:15px}
+</style>
+<nav id="tabs" aria-label="Разделы"><div><a href="#today">Сегодня</a><a href="#payout">Выплата</a><a href="#move">Переезд</a><a href="#log">История</a></div></nav>
+<div id="toast" role="status" hidden><span></span><button hidden>Отменить</button></div>
+<dialog id="dlg" aria-labelledby="dh"><form><h2 id="dh"></h2><div id="df" style="display:grid;gap:10px"></div><p class="bad" id="derr"></p><button class="go" id="dok">Сохранить</button><button type="button" id="dalt" hidden></button><button type="button" id="dno">Закрыть</button></form></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const rub=n=>(n<0?'−':'')+Math.abs(Math.round(n)).toLocaleString('ru-RU').replace(/\s/g,'\u00a0')+'\u00a0₽';
+const num=s=>{const v=parseFloat(String(s).replace(/[\s\u00a0₽]/g,'').replace(',','.'));return isFinite(v)?Math.round(v*100)/100:NaN};
+const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dt=k=>{const[a,b,c]=k.split('-').map(Number);return new Date(a,b-1,c)},plus=(k,n)=>{const d=dt(k);d.setDate(d.getDate()+n);return key(d)};
+const M=['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'],MN=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+const day=(k,y)=>{const d=dt(k);return d.getDate()+' '+M[d.getMonth()]+(y?' '+d.getFullYear():'')},days=(a,b)=>Math.round((dt(b)-dt(a))/864e5);
+const pl=(n,a,b,c)=>{const x=n%100,y=n%10;return n+' '+(x>10&&x<15?c:y===1?a:y>1&&y<5?b:c)};
+const CAT={food:'Еда',taxi:'Такси',wants:'Хотелки',other:'Другое'},today=()=>key(new Date());
+
+/* План загружается из файла и хранится на устройстве */
+let C=null,P=[];const build=sis=>{P=C?structuredClone(sis?C.sis:C.base):[]};
+/* Состояние */
+let S={tx:{},ticks:{},plan:{}},db=null,mode='wait',got=new Set(),cat='food',view=null,undo=null;
+const eff=i=>{const b=P[i],r={...b},o=S.plan;
+ for(const k of Object.keys(o).filter(k=>/^\d/.test(k)&&k<b.start&&o[k].onward).sort()){const src=P.find(x=>x.start===k),v=o[k];for(const f of['food','taxi','wants'])if(v[f]!=null)r[f]=v[f];if(src&&src.h===b.h)for(const f of['income','move'])if(v[f]!=null)r[f]=v[f]}
+ const own=o[b.start];if(own)for(const f of['income','move','food','taxi','wants'])if(own[f]!=null)r[f]=own[f];return r};
+const at=k=>{let i=P.findIndex(p=>k>=p.start&&k<=p.end);return i<0?(k<P[0].start?0:P.length-1):i};
+const tick=(i,id)=>S.ticks[P[i].start+'_'+id],txs=()=>Object.entries(S.tx).map(([id,t])=>({id,...t})).sort((a,b)=>b.d.localeCompare(a.d)||b.t-a.t);
+function calc(i){const p=eff(i),s={food:0,taxi:0,wants:0,other:0};for(const t of Object.values(S.tx))if(t.c in s&&t.d>=p.start&&t.d<=p.end)s[t.c]+=t.a;
+ if(i===0)for(const t of Object.values(S.tx))if(t.c in s&&t.d<p.start)s[t.c]+=t.a;
+ const of=Math.max(0,s.food-p.food),ot=Math.max(0,s.taxi-p.taxi),steal=of+ot+s.other;
+ const left={food:Math.max(0,p.food-s.food),taxi:Math.max(0,p.taxi-s.taxi),wants:p.wants-s.wants-steal};
+ const bal=p.income+p.found-p.move-p.tasks.reduce((a,t)=>a+t[2],0)-p.food-p.taxi-p.wants;
+ const card=Object.values(left).reduce((a,b)=>a+b,0)+(tick(i,'move')?0:p.move)+p.tasks.reduce((a,t)=>a+(tick(i,t[0])?0:t[2]),0)-(p.found&&!tick(i,'found')?p.found:0);
+ return{p,s,of,ot,steal,left,total:left.food+left.taxi+left.wants,bal,card}}
+const saved=()=>{let n=0;P.forEach((p,i)=>{const t=tick(i,'move');if(t)n+=t.a});for(const t of Object.values(S.tx))if(t.c==='move')n+=t.a;return n};
+const fund=()=>{let n=0;P.forEach((p,i)=>{const e=tick(i,'eng');if(e)n+=e.a;if(tick(i,'engpay'))n-=20000});for(const t of Object.values(S.tx))if(t.c==='engbuy')n-=t.a;return Math.max(0,n)};
+/* Хранение */
+const local=()=>{try{localStorage.setItem('budget-v1',JSON.stringify(S));return true}catch{return false}};
+async function put(c,id,v){const old=S[c][id];if(v)S[c][id]=v;else delete S[c][id];
+ if(!local()){if(old)S[c][id]=old;else delete S[c][id];toast('Не сохранилось: телефон не даёт место для записи');render();return false}
+ if(c==='plan')build(!!S.plan.cfg?.sis);render();return true}
+const note=t=>{$('net').hidden=!t;$('net').firstElementChild.textContent=t||''};
+let tt;function toast(t,fn){const b=$('toast');b.hidden=false;b.firstElementChild.textContent=t;b.lastElementChild.hidden=!fn;undo=fn;clearTimeout(tt);tt=setTimeout(()=>b.hidden=true,6000)}
+$('toast').lastElementChild.onclick=()=>{$('toast').hidden=true;undo&&undo()};
+const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+/* Диалог */
+let dsub=null;function ask(title,fields,ok,alt){$('dh').textContent=title;$('df').innerHTML=fields;$('derr').textContent='';dsub=ok;$('dalt').hidden=!alt;if(alt){$('dalt').textContent=alt[0];$('dalt').onclick=async()=>{if(await alt[1]()!==false)$('dlg').close()}}$('dlg').showModal()}
+$('dlg').querySelector('form').onsubmit=async e=>{e.preventDefault();$('dok').disabled=true;const r=await dsub();$('dok').disabled=false;if(typeof r==='string')$('derr').textContent=r;else if(r!==false)$('dlg').close()};$('dno').onclick=()=>$('dlg').close();
+const F=(id,l,v,x='inputmode="decimal"')=>`<label>${l}<input id="${id}" value="${esc(v)}" ${x}></label>`;
+/* Экраны */
+const rowTx=t=>`<button class="tx" data-tx="${esc(t.id)}"><span>${esc(t.c==='move'?'На переезд':t.c==='engbuy'?'Пакет английского':CAT[t.c])}${t.n?'<br><span class="mut">'+esc(t.n)+'</span>':''}</span><b>${rub(t.a)}</b></button>`;
+function tab(){const h=location.hash.slice(1);return['payout','move','log'].includes(h)?h:'today'}
+function render(){
+ const T=tab(),now=today(),ci=at(now),c=calc(ci),nx=P[ci+1],left=nx?Math.max(1,days(now,nx.start)):1;if(view==null)view=ci;
+ for(const v of['today','payout','move','log'])$('v-'+v).hidden=v!==T;
+ document.querySelectorAll('#tabs a').forEach(a=>a.hash==='#'+T?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ $('save').disabled=mode==='wait';const sum=saved(),pct=Math.min(100,sum/1e4);
+ const head=(a,b,s)=>{$('cap').textContent=a;$('big').textContent=b;$('sub').textContent=s};
+ if(T==='move')head('Накоплено на переезд',rub(sum),fc(sum,ci));
+ else if(T==='payout'){const q=calc(view);head(view===ci?'На карте сейчас должно быть':'Придёт на руки',view===ci&&!q.p.prep?rub(q.card):q.p.prep?'0\u00a0₽':rub(q.p.income),q.p.prep?'Первая выплата по плану 30 декабря':view===ci?'Если меньше, какая-то трата не записана':'С '+day(q.p.start)+' по '+day(q.p.end))}
+ else if(T==='log'){const a=Object.values(S.tx).filter(t=>t.c in CAT&&t.d.slice(0,7)===now.slice(0,7)).reduce((x,t)=>x+t.a,0);head('Потрачено за '+MN[dt(now).getMonth()],rub(a),'Без переводов на переезд и обязательных платежей')}
+ else if(c.p.prep)head('До первой выплаты',pl(left,'день','дня','дней'),'30 декабря сразу переведите '+rub(eff(1).move)+' на переезд');
+ else head('Осталось на жизнь',rub(c.total),pl(left,'день','дня','дней')+' до выплаты '+day(nx.start));
+ if(T==='today'){
+  const el=Math.min(100,days(c.p.start,now)/(days(c.p.start,c.p.end)+1)*100);
+  $('envs').innerHTML=c.p.prep?'':'<h2>Сколько ещё можно</h2>'+['food','taxi','wants'].map(k=>{const lim=c.p[k],l=c.left[k],sp=k==='wants'?c.s.wants+c.steal:c.s[k],ov=sp>lim;
+   const tip=ov?'перерасход '+rub(sp-lim)+(k==='wants'?'. Деньги на переезд не трогайте':', забран из хотелок'):k==='taxi'?'хватит на '+pl(Math.floor(l/1500),'поездку','поездки','поездок')+' по 1 500 ₽':'по '+rub(Math.floor(l/left/10)*10)+' в день';
+   return`<div class="env"><div class="row"><span>${CAT[k]}</span><b class="${l<0?'bad':''}">${rub(l)}</b></div><div class="bar ${ov?'over':''}"><i style="width:${lim?Math.min(100,sp/lim*100):0}%"></i><u style="left:${el}%"></u></div><div class="mut">${rub(sp)} из ${rub(lim)}, ${tip}</div>${k==='wants'&&c.steal?`<div class="mut">Из них ${rub(c.steal)} ушло на перерасход и «Другое»</div>`:''}</div>`}).join('')+'<p class="mut" style="margin-top:8px">Чёрточка на полосе показывает, сколько времени прошло. Если синее правее неё, вы тратите быстрее плана.</p>';
+  const L=txs().slice(0,5);$('last').innerHTML=L.length?L.map(rowTx).join(''):'<p class="mut">Пока пусто. Введите сумму выше и выберите категорию.</p>'}
+ if(T==='payout'){const q=calc(view),p=q.p;$('prev').disabled=view<=0;$('next').disabled=view>=P.length-1;
+  $('pname').innerHTML=`<b>${p.prep?'До первой выплаты':day(p.start,1)}</b><span class="mut">${view===ci?'сейчас':'до '+day(p.end)}</span>`;
+  const row=(id,l,a,sm,k)=>{const t=tick(view,id);return`<div class="task ${k?'key':''} ${t?'done':''}"><input type="checkbox" id="k-${id}" data-k="${id}" data-a="${a}" ${t?'checked':''}><label for="k-${id}">${esc(l)}${sm?`<small>${esc(sm)}</small>`:''}</label>${a||t&&t.a?`<button data-ed="${id}" data-a="${t?t.a:a}" aria-label="Изменить сумму: ${esc(l)}">${rub(t?t.a:a)}</button>`:''}</div>`};
+  $('tasks').innerHTML=(p.prep?'':row('move','Перевести на переезд',p.move,'Первым делом, в день выплаты',1))+p.tasks.map(t=>row(t[0],t[1],t[2],t[3])).join('')+(p.found?row('found','Найти со стороны '+p.by,p.found,'Если не нашлось, на столько меньше хотелок'):'');
+  $('limits').innerHTML=p.prep?'':`<h2>Лимиты до ${day(P[view+1]?P[view+1].start:p.end)}</h2>`+['food','taxi','wants'].map(k=>`<div class="kv"><span>${CAT[k]}</span><b>${rub(p[k])}</b></div>`).join('')+`<div class="kv"><span>Придёт на руки</span><b>${rub(p.income)}</b></div>`+(Math.abs(q.bal)>=500?`<p class="${q.bal<0?'bad':''}" style="padding:12px 0">${q.bal<0?'План не сходится: не хватает '+rub(-q.bal):'Свободно '+rub(q.bal)+', можно добавить к переезду'}</p>`:'')+(q.bal>=500?'<button class="go" id="allmove">Всё свободное на переезд</button>':'')+'<button id="edit" style="width:100%;margin-top:12px">Изменить доход и лимиты</button>'}
+ if(T==='move'){$('pbar').style.width=pct+'%';$('pc').textContent=pct.toFixed(1).replace('.',',')+'%';
+  let plan=0;P.forEach((p,i)=>{if(p.start<=now)plan+=eff(i).move});const d=sum-plan,n=P.findIndex((p,i)=>i>=ci&&!p.prep&&!tick(i,'move')),pr=ci-1,lo=pr>0?Math.max(0,calc(pr).total):0;
+  $('rest').innerHTML=lo>=100&&!tick(pr,'left')?`<h2>С прошлой выплаты осталось ${rub(lo)}</h2><button class="go" id="sweep" data-a="${Math.round(lo)}">Записать на переезд</button>`:'';
+  $('facts').innerHTML=`<div class="kv"><span>По плану к сегодняшнему дню</span><b>${rub(plan)}</b></div><div class="kv"><span>${d<0?'Отставание':'Опережение'}</span><b class="${d<0?'bad':''}">${rub(Math.abs(d))}</b></div>`+(n>=0?`<div class="kv"><span>Следующий перевод, ${day(P[n].start)}</span><b>${rub(eff(n).move)}</b></div>`:'');
+  $('eng').innerHTML=`<div class="kv"><span>Отложено на пакет</span><b>${rub(fund())}</b></div><p class="mut" style="padding-top:6px">Пакет стоит 58 900 ₽ одним платежом.</p>`;$('sis').checked=!!S.plan.cfg?.sis;chart(sum,ci)}
+ if(T==='log'){const f=$('flt').value,L=txs().filter(t=>f==='all'||t.c===f);let d='';$('log').innerHTML=L.length?L.slice(0,300).map(t=>(t.d!==d?(d=t.d,`<h2>${day(t.d)}</h2>`):'')+rowTx(t)).join(''):'<p class="mut" style="padding-top:20px">Здесь появятся ваши траты.</p>'}
+}
+function future(sum,ci){const o=[];let n=sum;for(let i=ci;i<P.length;i++){if(P[i].prep)continue;if(!tick(i,'move'))n+=eff(i).move;o.push([P[i].start,n]);if(n>=1e6)break}return o}
+function fc(sum,ci){if(sum>=1e6)return'Цель достигнута';const o=future(sum,ci),e=o[o.length-1];return e&&e[1]>=1e6?'Миллион в таком темпе: '+MN[dt(e[0]).getMonth()]+' '+e[0].slice(0,4):'В таком темпе миллион позже 2029 года'}
+function chart(sum,ci){const s=$('chart'),w=s.clientWidth,h=190;if(!w)return;s.setAttribute('viewBox',`0 0 ${w} ${h}`);const o=future(sum,ci),a=dt('2026-12-22').getTime(),z=dt(o.length?o[o.length-1][0]:'2028-12-01').getTime(),X=k=>4+(dt(k)-a)/(z-a)*(w-14),Y=v=>h-26-v/1e6*(h-52);
+ const done=[];let n=0;const ev=[];P.forEach((p,i)=>{const t=tick(i,'move');if(t)ev.push([t.d||p.start,t.a])});for(const t of Object.values(S.tx))if(t.c==='move')ev.push([t.d,t.a]);ev.sort((x,y)=>x[0].localeCompare(y[0]));for(const[k,v]of ev){n+=v;done.push([k,n])}
+ const now=today(),ln=L=>L.map(([k,v])=>X(k).toFixed(1)+','+Y(Math.min(v,1e6)).toFixed(1)).join(' '),st=['2026-12-22',0],cur=[now<st[0]?st[0]:now,sum];
+ s.innerHTML=`<line x1="0" x2="${w}" y1="${Y(1e6)}" y2="${Y(1e6)}" stroke="var(--line)"/><line x1="0" x2="${w}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--line)"/><text x="4" y="${Y(1e6)-7}">1 000 000 ₽</text><polyline points="${ln([cur,...o])}" fill="none" stroke="var(--mut)" stroke-width="2" stroke-dasharray="4 5"/><polyline points="${ln([st,...done,cur])}" fill="none" stroke="var(--link)" stroke-width="4" stroke-linejoin="round"/><circle cx="${X(cur[0])}" cy="${Y(Math.min(sum,1e6))}" r="6" fill="var(--sun)" stroke="var(--ink)" stroke-width="2"/><text x="4" y="${h-6}">сейчас</text><text x="${w-4}" y="${h-6}" text-anchor="end">${o.length?MN[new Date(z).getMonth()]+' '+new Date(z).getFullYear():''}</text>`}
+/* Действия */
+$('cats').innerHTML=Object.entries(CAT).map(([k,v])=>`<button type="button" data-c="${k}">${v}</button>`).join('');
+const pick=k=>{cat=k;document.querySelectorAll('#cats button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===k))};pick('food');
+$('cats').onclick=e=>{const b=e.target.closest('button');if(b)pick(b.dataset.c)};
+$('flt').innerHTML='<option value="all">Все записи</option>'+Object.entries({...CAT,move:'На переезд',engbuy:'Английский'}).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');$('flt').onchange=()=>render();
+async function spend(a,c,n,msg){const id=nid();if(await put('tx',id,{a,c,n:n||'',d:today(),t:Date.now()})){toast(msg||'Записано: '+(CAT[c]||'')+', '+rub(a),()=>put('tx',id,null));return true}return false}
+$('add').onsubmit=async e=>{e.preventDefault();const a=num($('amt').value);if(!(a>0)){toast('Введите сумму больше нуля');$('amt').focus();return}$('save').disabled=true;if(await spend(a,cat,$('note').value.trim())){$('amt').value='';$('note').value='';$('amt').blur()}$('save').disabled=false};
+$('ride').onclick=()=>spend(1500,'taxi','На работу или домой');
+$('prev').onclick=()=>{view--;render()};$('next').onclick=()=>{view++;render()};
+$('tasks').onchange=async e=>{const k=e.target.dataset.k;if(!k)return;const on=e.target.checked,id=P[view].start+'_'+k;if(!await put('ticks',id,on?{a:+e.target.dataset.a,d:today()}:null))render();else if(on&&k==='move')toast('Готово, '+rub(+e.target.dataset.a)+' на переезд')};
+$('tasks').onclick=e=>{const b=e.target.closest('[data-ed]');if(!b)return;const k=b.dataset.ed,i=view;ask('Сколько на самом деле',F('x1','Сумма, ₽',b.dataset.a)+'<p class="mut">Пункт отметится выполненным.</p>',()=>{const a=num($('x1').value);return a>=0?put('ticks',P[i].start+'_'+k,{a,d:today()}):'Введите сумму'})};
+$('limits').onclick=async e=>{const i=view,q=calc(i),p=q.p,k=P[i].start;
+ if(e.target.id==='allmove'){const old=S.plan[k];if(await put('plan',k,{...old,move:p.move+Math.round(q.bal)}))toast('Перевод на переезд увеличен',()=>put('plan',k,old||null))}
+ if(e.target.id==='edit')ask('Выплата '+day(k),F('e1','Придёт на руки, ₽',p.income)+F('e2','На переезд',p.move)+F('e3','Еда',p.food)+F('e4','Такси',p.taxi)+F('e5','Хотелки',p.wants)+'<label class="ck"><input type="checkbox" id="e6"><span>Так же и в следующие выплаты</span></label>',()=>{const v=['e1','e2','e3','e4','e5'].map(x=>num($(x).value));if(v.some(x=>!(x>=0)))return'Проверьте суммы: нужны числа от нуля';return put('plan',k,{income:v[0],move:v[1],food:v[2],taxi:v[3],wants:v[4],onward:$('e6').checked})},S.plan[k]?['Вернуть как в плане',()=>put('plan',k,null)]:null)};
+$('rest').onclick=async e=>{if(e.target.id!=='sweep')return;const pr=at(today())-1;if(await spend(+e.target.dataset.a,'move','Остаток с прошлой выплаты','Записано на переезд'))put('ticks',P[pr].start+'_left',{a:0,d:today()})};
+$('extra').onclick=()=>ask('На переезд сверх плана',F('x1','Сумма, ₽','')+F('x2','Откуда деньги','','maxlength="80" placeholder="Продал, подарили, премия"'),()=>{const a=num($('x1').value);return a>0?spend(a,'move',$('x2').value.trim(),'Записано на переезд: '+rub(a)):'Введите сумму больше нуля'});
+$('buy').onclick=()=>ask('Оплата пакета из отложенного',F('x1','Сумма, ₽',58900),()=>{const a=num($('x1').value);return a>0?spend(a,'engbuy','','Оплата пакета записана'):'Введите сумму больше нуля'});
+$('sis').onchange=async e=>{const v=e.target.checked;if(await put('plan','cfg',{sis:v}))toast(v?'План переключён: английский платит сестра':'План переключён: английский платите вы');else render()};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tx]');if(!b)return;const id=b.dataset.tx,t=S.tx[id];if(!t)return;const o=t.c in CAT;
+ ask('Изменить запись',F('x1','Сумма, ₽',t.a)+(o?`<label>Категория<select id="x2">${Object.entries(CAT).map(([k,v])=>`<option value="${k}" ${k===t.c?'selected':''}>${v}</option>`).join('')}</select></label>`:'')+F('x3','Дата',t.d,'type="date"')+F('x4','Заметка',t.n,'maxlength="80"'),()=>{const a=num($('x1').value),d=$('x3').value;if(!(a>0)||!d)return'Нужны сумма и дата';return put('tx',id,{...t,a,c:o?$('x2').value:t.c,d,n:$('x4').value.trim()})},['Удалить запись',async()=>{const r=await put('tx',id,null);if(r)toast('Удалено',()=>put('tx',id,t));return r}])});
+$('copy').onclick=async()=>{const s='Дата;Категория;Сумма;Заметка\n'+txs().map(t=>[t.d,t.c==='move'?'На переезд':t.c==='engbuy'?'Английский':CAT[t.c],String(t.a).replace('.',','),(t.n||'').replace(/[;\n]/g,' ')].join(';')).join('\n');try{await navigator.clipboard.writeText(s);toast('Скопировано, можно вставить в таблицу')}catch{toast('Не удалось скопировать')}};
+addEventListener('hashchange',()=>{if(!C)return;view=at(today());scrollTo(0,0);render()});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&C)render()});
+const ro=new ResizeObserver(()=>{if(C&&tab()==='move')chart(saved(),at(today()))});ro.observe($('chart'));
+/* Файлы */
+const okPlan=o=>o&&['base','sis'].every(k=>Array.isArray(o[k])&&o[k].length>1&&o[k].every(p=>/^\d{4}-\d\d-\d\d$/.test(p.start)&&/^\d{4}-\d\d-\d\d$/.test(p.end)&&['income','move','food','taxi','wants','found'].every(f=>isFinite(p[f]))&&Array.isArray(p.tasks)&&p.tasks.every(t=>/^[a-z]+$/.test(t[0])&&isFinite(t[2]))));
+const okState=o=>o&&['tx','ticks','plan'].every(k=>o[k]&&typeof o[k]==='object')&&Object.values(o.tx).every(t=>t.a>0&&['food','taxi','wants','other','move','engbuy'].includes(t.c)&&/^\d{4}-\d\d-\d\d$/.test(t.d));
+$('pick').onclick=$('res').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const bad=t=>{$('herr').textContent=t;toast(t)};let o;try{o=JSON.parse(await f.text())}catch{return bad('Это не файл плана и не копия')}
+ const pl2=o.kind==='budget-backup'?o.planFile:o;if(!okPlan(pl2)||(o.kind==='budget-backup'&&!okState(o.state)))return bad('Файл повреждён или не подходит');
+ const go=()=>{try{localStorage.setItem('budget-plan',JSON.stringify(pl2))}catch{return bad('Телефон не даёт сохранить план')}C=pl2;if(o.kind==='budget-backup'){S={tx:o.state.tx,ticks:o.state.ticks,plan:o.state.plan};local()}view=null;boot();toast(o.kind==='budget-backup'?'Копия восстановлена':'План загружен')};
+ if(o.kind==='budget-backup'&&Object.keys(S.tx).length)ask('Заменить записи копией?','<p>Сейчас на телефоне '+pl(Object.keys(S.tx).length,'запись','записи','записей')+'. Они заменятся записями из файла.</p>',go);else go()};
+$('bak').onclick=async()=>{const f=new File([JSON.stringify({kind:'budget-backup',v:1,at:new Date().toISOString(),planFile:C,state:S})],'budget-'+today()+'.json',{type:'application/json'});
+ if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e.name==='AbortError')return}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+/* Запуск */
+function boot(){const no=!C;$('hello').hidden=!no;document.querySelector('main').hidden=no;$('tabs').hidden=no;if(no){$('big').textContent='Бюджет';$('sub').textContent='Записи хранятся только на этом телефоне';return}mode='local';build(!!S.plan.cfg?.sis);render()}
+try{const c=JSON.parse(localStorage.getItem('budget-plan')),o=JSON.parse(localStorage.getItem('budget-v1'));if(okPlan(c))C=c;if(okState(o))S=o}catch{}
+boot();navigator.storage?.persist?.();if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='localhost')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script></body></html>
